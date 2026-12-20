@@ -116,7 +116,7 @@ const page = `<!doctype html>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap bar">
-  <a class="brand" href="/">OSC 508</a>
+  <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="33" height="27">OSC 508</a>
   <nav aria-label="Site"><ul>
     <li><a href="/spec/" aria-current="page">Spec</a></li>
     <li><a href="https://github.com/osc508">GitHub</a></li>
