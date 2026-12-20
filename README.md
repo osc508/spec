@@ -44,6 +44,7 @@ Another purpose is to help clarify the value proposition of OSC 508 for the deve
 - [fzf](https://github.com/osc508/fzf/pull/1)
 - [Atuin](https://github.com/osc508/atuin/pull/1)
 - [Kitty](https://github.com/osc508/kitty/pull/1)
+- [opencode](https://github.com/osc508/opencode/pull/1)
 
 ## Governance
 
