@@ -52,24 +52,34 @@ const startsBlock = (l) => !l.trim() || /^(#{1,6} |```|\||---$)/.test(l) || isIt
 
 const out = [];
 let section = "";
+let alt = "";
 for (let i = 0; i < lines.length; ) {
   const line = lines[i];
   if (!line.trim() || line === "---") { i++; continue; }
+
+  // Describes the diagram that follows it. GitHub doesn't show it.
+  const described = /^<!-- alt: (.+) -->$/.exec(line);
+  if (described) { alt = described[1]; i++; continue; }
 
   const h = /^(#{1,6}) (.+)$/.exec(line);
   if (h) {
     const [level, text] = [h[1].length, h[2].trim()];
     const id = slug(text);
     section = text;
-    const self = level > 1 ? `<a class="self" href="#${id}" aria-label="Link to this section">#</a>` : "";
-    out.push(`<h${level} id="${id}">${inline(text)}${self}</h${level}>`);
+    const heading = `<h${level} id="${id}">${inline(text)}</h${level}>`;
+    out.push(level === 1 ? heading : `<div class="head h${level}">${heading}<a class="self" href="#${id}" aria-label="Link to ${esc(text.replace(/[`*]/g, ""))}">#</a></div>`);
     i++;
   } else if (line.startsWith("```")) {
     const end = lines.indexOf("```", i + 1);
     if (end < 0) throw new Error(`Unclosed code block at line ${i + 1}`);
     const code = lines.slice(i + 1, end).join("\n");
     const art = /[─│├└◀▶]/.test(code);
-    out.push(`<pre${art ? ' class="art wide"' : ""} tabindex="0" role="region" aria-label="Example: ${esc(section)}"><code>${esc(code)}</code></pre>`);
+    if (art !== Boolean(alt)) throw new Error(`A diagram needs an alt comment before it, and only a diagram: line ${i + 1}`);
+    // Code wraps. Diagrams can't, so they scroll.
+    out.push(art
+      ? `<div class="scroll wide" tabindex="0" role="region" aria-label="Diagram: ${esc(section)}"><pre class="art" role="img" aria-label="${esc(alt)}"><code>${esc(code)}</code></pre></div>`
+      : `<pre${code.startsWith("{") ? ' class="json"' : ""}><code>${esc(code)}</code></pre>`);
+    alt = "";
     i = end + 1;
   } else if (line.startsWith("|")) {
     const rows = [];
@@ -78,7 +88,9 @@ for (let i = 0; i < lines.length; ) {
     const bad = body.find((r) => r.length !== head.length);
     if (bad) throw new Error(`Table row has the wrong number of cells: ${bad.join(" | ")}`);
     const th = head.map((c) => `<th scope="col">${c ? inline(c) : '<span class="vh">Details</span>'}</th>`).join("");
-    const trs = body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("\n");
+    // The first column names each row, except in the byte reference, where it only gives a direction.
+    const key = head[0] === "Direction" ? 1 : 0;
+    const trs = body.map((r) => `<tr>${r.map((c, n) => n === key ? `<th scope="row">${inline(c)}</th>` : `<td>${inline(c)}</td>`).join("")}</tr>`).join("\n");
     out.push(`<div class="scroll wide" tabindex="0" role="region" aria-label="Table: ${esc(section)}"><table><thead><tr>${th}</tr></thead><tbody>\n${trs}\n</tbody></table></div>`);
   } else if (isItem(line)) {
     const tag = /^\d/.test(line) ? "ol" : "ul";
@@ -115,7 +127,7 @@ const page = `<!doctype html>
 <link rel="icon" href="/assets/tab-icon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/assets/tab-icon.svg" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/touch-icon.png">
-<link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="stylesheet" href="/assets/site.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
