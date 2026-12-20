@@ -15,4 +15,4 @@ git push origin main gh-pages
 
 To render without committing, run `node build.mjs`, which writes to `dist/`.
 
-The page uses the stylesheet and icon of the [website](https://github.com/osc508/osc508.github.io), which is served from the same origin. The header is a copy of the website's, so change both together.
+The page uses the stylesheet and icons of the [website](https://github.com/osc508/osc508.github.io), which is served from the same origin. The header is a copy of the website's, so change both together.

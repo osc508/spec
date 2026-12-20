@@ -108,7 +108,9 @@ const page = `<!doctype html>
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://osc508.github.io/spec/">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/tab-icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/tab-icon.svg" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
