@@ -16,3 +16,9 @@ git push origin main gh-pages
 To render without committing, run `node build.mjs`, which writes to `dist/`.
 
 The page uses the stylesheet and icons of the [website](https://github.com/osc508/osc508.github.io), which is served from the same origin. The header is a copy of the website's, so change both together.
+
+## Licence
+
+- The text of the specification is licensed under [CC BY 4.0](LICENSE).
+- The code, byte sequences and JSON samples in it, and the scripts in this repository, are licensed under [MIT](LICENSE-MIT).
+- The patent commitment is the [Open Web Foundation Final Specification Agreement](OWFa-1.0.txt) (OWFa 1.0). It takes effect for a version once a copy naming that version is signed, and none has been signed yet.
