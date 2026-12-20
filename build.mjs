@@ -108,7 +108,7 @@ const page = `<!doctype html>
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://osc508.github.io/spec/">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
