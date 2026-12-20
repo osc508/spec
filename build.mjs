@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 // Renders osc508.md to dist/, the content of the gh-pages branch. No dependencies.
+// To publish, commit, run ./publish.sh, then git push origin main gh-pages.
+// It stops if a link or a § reference points to a section that doesn't exist.
+// The stylesheet and icons come from the website, osc508/osc508.github.io, and
+// the header is a copy of the website's, so change both together.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const at = (p) => new URL(p, import.meta.url);
