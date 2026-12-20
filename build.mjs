@@ -111,7 +111,7 @@ const page = `<!doctype html>
 <link rel="icon" href="/assets/tab-icon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/assets/tab-icon.svg" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/touch-icon.png">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
