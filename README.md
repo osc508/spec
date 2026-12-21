@@ -38,7 +38,6 @@ OSC 508 is currently being refined through a series of proofs of concept. This p
 
 Another purpose is to help clarify the value proposition of OSC 508 for the developer community in general and for key stakeholders such as the maintainers of this software in particular. If the user impact of OSC 508 is unclear to you after reading the high-level overview above, the "Before" and "After" screen recordings at the links below will probably help to clarify things.
 
-- [Box](https://github.com/osc508/box/pull/1)
 - [Lazygit](https://github.com/osc508/lazygit/pull/1)
 - [Ghostty](https://github.com/osc508/ghostty/pull/1)
 - [fzf](https://github.com/osc508/fzf/pull/1)
