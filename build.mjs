@@ -28,6 +28,11 @@ const sections = new Map(headings.flatMap((h) => {
   return n ? [[n[1], h.id]] : [];
 }));
 
+// Older changelog entries cite the numbering of their own revision, so their
+// § references are left as plain text rather than linked and checked.
+let linkRefs = true;
+let revisions = 0;
+
 function inline(text) {
   const kept = [];
   const keep = (html) => `\u0000${kept.push(html) - 1}\u0000`;
@@ -39,6 +44,7 @@ function inline(text) {
     return `${keep(`<a href="${href}">`)}${label}${keep("</a>")}`;
   });
   s = s.replace(/§(\d+(?:\.\d+)?)/g, (ref, n) => {
+    if (!linkRefs) return ref;
     if (!sections.has(n)) throw new Error(`Reference to a missing section: ${ref}`);
     return keep(`<a href="#${sections.get(n)}">${ref}</a>`);
   });
@@ -66,6 +72,7 @@ for (let i = 0; i < lines.length; ) {
     const [level, text] = [h[1].length, h[2].trim()];
     const id = slug(text);
     section = text;
+    linkRefs = true;
     const heading = `<h${level} id="${id}">${inline(text)}</h${level}>`;
     out.push(level === 1 ? heading : `<div class="head h${level}">${heading}<a class="self" href="#${id}" aria-label="Link to ${esc(text.replace(/[`*]/g, ""))}">#</a></div>`);
     i++;
@@ -102,6 +109,7 @@ for (let i = 0; i < lines.length; ) {
     }
     out.push(`<${tag}>\n${items.join("\n")}\n</${tag}>`);
   } else {
+    if (section.startsWith("Appendix C") && /^\*\*\d/.test(line) && ++revisions > 1) linkRefs = false;
     let text = lines[i++];
     while (lines[i] !== undefined && !startsBlock(lines[i])) text += "\n" + lines[i++];
     out.push(`<p>${inline(text)}</p>`);
