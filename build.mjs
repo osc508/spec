@@ -54,7 +54,7 @@ function inline(text) {
 
 const cellsOf = (row) => row.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
 const isItem = (l) => /^([-*]|\d+\.) /.test(l);
-const startsBlock = (l) => !l.trim() || /^(#{1,6} |```|\||---$)/.test(l) || isItem(l);
+const startsBlock = (l) => !l.trim() || /^(#{1,6} |```|\||>|---$)/.test(l) || isItem(l);
 
 const out = [];
 let section = "";
@@ -99,6 +99,14 @@ for (let i = 0; i < lines.length; ) {
     const key = head[0] === "Direction" ? 1 : 0;
     const trs = body.map((r) => `<tr>${r.map((c, n) => n === key ? `<th scope="row">${inline(c)}</th>` : `<td>${inline(c)}</td>`).join("")}</tr>`).join("\n");
     out.push(`<div class="scroll wide" tabindex="0" role="region" aria-label="Table: ${esc(section)}"><table><thead><tr>${th}</tr></thead><tbody>\n${trs}\n</tbody></table></div>`);
+  } else if (line.startsWith(">")) {
+    const quoted = [];
+    while (lines[i]?.startsWith(">")) quoted.push(lines[i++].replace(/^> ?/, ""));
+    const paras = quoted.join("\n").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    // A last paragraph that is only a link names the source.
+    const source = paras.length > 1 && /^\[[^\]]+\]\([^)\s]+\)$/.test(paras.at(-1)) ? paras.pop() : "";
+    const quote = `<blockquote>${paras.map((p) => `<p>${inline(p)}</p>`).join("")}</blockquote>`;
+    out.push(source ? `<figure class="quote">${quote}<figcaption>${inline(source)}</figcaption></figure>` : quote);
   } else if (isItem(line)) {
     const tag = /^\d/.test(line) ? "ol" : "ul";
     const items = [];
