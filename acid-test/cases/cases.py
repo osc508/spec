@@ -326,14 +326,16 @@ def _(t):
 
 @case("dialog", "7.6, 11.2", "A dialog opens and closes")
 def _(t):
-    """Focus moves into it and back. The title should be heard on the way in, and only once."""
+    """Focus moves into it, around in it and back. The title and the question should be heard on the way in, and only once."""
     base = [node(2, "button", "Delete", actions=["click"]), node(3, "alertdialog", "Really", [4, 5, 6], description="There is no way back", actions=["dismiss"]), node(4, "text", "Three files will go"),
             node(5, "button", "Confirm", actions=["click"]), node(6, "button", "Cancel", actions=["click", "dismiss"])]
     t.show([group("Files", [2]), base[0]], focus=2)
     yield Step("before", hear=["Delete"], focused="Delete")
     t.patch(group("Files", [2, 3]), *base[1:], focus=6)
-    yield Step("open", hear=["Really", "Cancel"], once=["Really"], focused="Cancel", do=[("perform", "Really", "AXCancel")], checks=[
+    yield Step("open", hear=["Cancel", "Really", "dialog"], once=["Really", "no way back"], focused="Cancel", checks=[
         ("it can be dismissed", lambda v: "AXCancel" in v.el("Really").actions, "gap")])
+    t.patch(focus=5)
+    yield Step("moved inside it", hear=["Confirm"], hush=["Really", "no way back"], focused="Confirm", do=[("perform", "Really", "AXCancel")])
     yield Step("dismissed", checks=[("the action arrived", lambda v: bool(v.did("dismiss", 3)), "gap")])
     t.patch(group("Files", [2]), removed=[3, 4, 5, 6], focus=2)
     yield Step("closed", hear=["Delete"], focused="Delete", checks=[("nothing is left of it", lambda v: not v.has("Three files"))])

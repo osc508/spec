@@ -23,7 +23,7 @@ cursor).
 | --- | --- | --- | --- | --- |
 | Focus stays on row 3 while the list scrolls under it: the new item is said | no | no | no | no |
 | The same in a filter list, where `active` keeps its id: the new item is said | no | no | no | no |
-| A dialog's title is said when focus moves into it | no | no | no | no |
+| A dialog's title is said when focus moves into it | no, fixed since | no, fixed since | no, fixed since | no, fixed since |
 | Text that appears in a `terminal` node is said (§7.6) | no | no | no | no |
 | An `active` that names a hidden node is ignored (§7.10) | no, it's said | no, it's said | no, it's said | no, it's said |
 | A live region inside a hidden group stays quiet (§7.3) | no, it's said | no, it's said | yes | no, it's said |
@@ -32,6 +32,25 @@ cursor).
 | The focused item is said when a tree with live regions first appears | yes | yes | not in the filter list, only the result count | no, only the live region |
 | The focused node is said with `supplement` (§11.3) | no, twice | yes | yes | yes |
 | The last of 20 announcements at once is said | no, twice | yes | no | no |
+
+Dialogs have since been fixed in Ghostty, kitty and Box, which also fixes zellij
+in Ghostty. The title and the description now come after the focused button, in
+full and once. For comparison, on the same Mac with the same text:
+
+| | What VoiceOver said |
+| --- | --- |
+| The four terminals | Cancel button. Really, There is no way back |
+| `role="alertdialog"` in Chrome | Cancel button Really There is no way back alert dialog |
+| `role="alertdialog"` in Safari | Cancel button Really There is no way back web alert dialog |
+| `confirm()` in Chrome | (address) says window, In (address) says description, Really There is no way back, group 4 items, OK button |
+| `confirm()` in Safari, twice | Cancel button. The message only came when the dialog closed |
+
+The terminals say "dialog" at the end too since then, which hasn't been heard.
+
+The phrases in this file come from VoiceOver's last phrase, which also has what
+was cut off after a few hundredths of a second. So something listed as said may
+not have been heard. The dialog results were checked against the time between
+phrases.
 
 The two rows about hidden nodes have since been fixed in Ghostty, kitty and Box,
 and §11.2 now says what focus on a hidden node does. That hasn't been heard with
