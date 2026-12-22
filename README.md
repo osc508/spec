@@ -24,7 +24,7 @@ For example, a program with OSC 508 support that draws the following TUI:
 would also send this, encoded as JSON:
 
 ```
-searchbox "Search", value "cargo"
+combobox "Search", value "cargo", active option "cargo test"
 listbox "Results"
   option "cargo build"
   option "cargo test", selected
