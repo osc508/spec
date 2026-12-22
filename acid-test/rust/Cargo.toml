@@ -1,0 +1,14 @@
+[package]
+name = "osc508-acid-test"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+[dependencies]
+base64 = "0.22.1"
+osc508 = "0.1.1"
+regex = { version = "1.12", default-features = false, features = ["std", "unicode-perl"] }
+rustix = { version = "1.1.2", features = ["event", "stdio", "termios"] }
+serde_json = { version = "1.0.145", features = ["preserve_order"] }

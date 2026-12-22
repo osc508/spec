@@ -1,0 +1,45 @@
+name: Acid test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: spec
+      # The fake terminal.
+      - uses: actions/checkout@v7
+        with:
+          repository: osc508/poc
+          path: poc
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: python3 cases/build.py --check
+        working-directory: spec/acid-test
+      - run: ./build.sh
+        working-directory: spec/acid-test
+      - run: npm run typecheck
+        working-directory: spec/acid-test/typescript
+      - run: go vet ./...
+        working-directory: spec/acid-test/go
+      - run: python3 runner/check.py
+        working-directory: spec/acid-test
+      - run: python3 runner/check.py --raw
+        working-directory: spec/acid-test

@@ -33,7 +33,7 @@ An example with `node` is about an action on a node with those fields. In the ot
 
 ## What isn't covered
 
-Detection, how long to wait before sending `demand` again, bounds on screen, and what a screen reader says.
+Detection, how long to wait before sending `demand` again, bounds on screen, and what a screen reader says. The [acid test](../acid-test) is for the last two.
 
 ## Licence
 
