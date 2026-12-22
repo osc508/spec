@@ -45,6 +45,9 @@ Another purpose is to help clarify the value proposition of OSC 508 for the deve
 - [Kitty](https://github.com/osc508/kitty/pull/1)
 - [OpenCode](https://github.com/osc508/opencode/pull/1)
 - [Zellij](https://github.com/osc508/zellij/pull/1)
+- [Ink](https://github.com/osc508/ink/pull/1)
+- [Nanocoder](https://github.com/osc508/nanocoder/pull/1)
+- [wiki-cli](https://github.com/osc508/wiki-cli/pull/1)
 
 ## Governance
 
