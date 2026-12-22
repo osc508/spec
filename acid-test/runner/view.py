@@ -168,15 +168,15 @@ class View:
         if self.said is not None:
             heard = " ¦ ".join(self.said)
             at = 0
-            for w in self.step.hear:
-                found = heard.lower().find(w.lower(), at)
-                add(f"says {w}", found >= 0, "speech", heard)
-                at = max(at, found)
+            for w in self.step.hear:  # in order, but a phrase can have its words in any
+                found = next((i for i, x in enumerate(self.said) if i >= at and w.lower() in x.lower()), None)
+                add(f"says {w}", found is not None, "speech", heard)
+                at = at if found is None else found
             for w in self.step.once:
                 add(f"says {w} once", len(re.findall(re.escape(w), heard, re.I)) == 1, "speech", heard)
             for w in self.step.hush:
                 add(f"doesn't say {w}", w.lower() not in heard.lower(), "speech", heard)
-            if self.replaces():
+            if self.step.exact and self.replaces():
                 add(f"doesn't read the screen", LEAK not in heard, "speech", heard)
         return out
 

@@ -11,13 +11,13 @@ import time
 # Prints each new phrase. AppleScript can only give the last one, so one that's
 # replaced within a few hundredths of a second is missed.
 LISTEN = '''
-set before to ""
+set oldPhrase to ""
 repeat
     try
-        tell application "VoiceOver" to set said to content of last phrase
-        if said is not before then
-            set before to said
-            log said
+        tell application "VoiceOver" to set newPhrase to content of last phrase
+        if newPhrase is not oldPhrase then
+            set oldPhrase to newPhrase
+            log newPhrase
         end if
     end try
     delay 0.02
@@ -56,7 +56,9 @@ class Voice:
             if new:
                 out += new
                 last = time.time()
-            if time.time() - start >= seconds and time.time() - last >= quiet:
+            # VoiceOver's hint comes when it has nothing else to say.
+            hinted = any("You are currently" in x for x in out)
+            if time.time() - start >= seconds and (hinted or time.time() - last >= quiet):
                 break
             time.sleep(0.05)
         return out

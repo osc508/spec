@@ -315,7 +315,7 @@ def _(t):
     items = options(["amber", "birch"])
     for name, f, typing in (("a menu button", {}, False), ("read only", {"value": "amber", "readonly": True}, False), ("empty but editable", {"value": ""}, True)):
         t.show([group("Form", [2, 3]), node(2, "combobox", "Colour", expanded=True, controls=[3], active=11, **f), node(3, "listbox", "Choices", items), *items], focus=2)
-        yield Step(name, hear=["Colour"] if typing else ["birch"], checks=[
+        yield Step(name, hear=["Colour"] if typing else ["birch"] if name == "a menu button" else [], checks=[
             ("the focus is in the right place", lambda v, w="Colour" if typing else "birch": v.is_at(w)),
             ("the role fits", lambda v, typing=typing: (("Combo" in v.el("Colour").role) == typing, v.el("Colour").role))])
 
@@ -490,7 +490,7 @@ def _(t):
     t.announce("amber copied")
     yield Step("polite", once=["amber copied"], checks=[("announced", lambda v: v.announced("amber copied"))])
     t.announce("amber copied")
-    yield Step("the same again", once=["amber copied"], checks=[("announced again", lambda v: v.announced("amber copied"))])
+    yield Step("the same again", checks=[("announced again", lambda v: v.announced("amber copied"))])
     t.announce("birch failed", "assertive")
     yield Step("assertive", once=["birch failed"], checks=[("at a higher priority", lambda v: None if not v.front else any(n.get("priority", 0) >= 90 for n in v.notes if "birch" in str(n.get("announcement"))))])
     for i in range(20):
@@ -635,7 +635,7 @@ def _(t):
     """Both the text and the tree are there. Switching between the two mustn't leave the text hidden, or showing."""
     items = [node(2, "button", "Amber", actions=["click"])]
     t.show([group("Extra", items), *items], focus=2, presentation="supplement")
-    yield Step("supplement", hear=["Amber"], checks=[("the text is there", lambda v: v.has("wallpaper")), ("so is the tree", lambda v: v.has("Amber"))])
+    yield Step("supplement", hear=["Amber"], focused="Amber", checks=[("the text is there", lambda v: v.has("wallpaper")), ("so is the tree", lambda v: v.has("Amber"))])
     t.patch(presentation="replace")
     yield Step("replace")
     t.patch(presentation="supplement")

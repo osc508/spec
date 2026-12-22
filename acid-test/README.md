@@ -90,8 +90,9 @@ aren't reliable there.
 With `--voiceover` it also compares what VoiceOver says with what each step
 should sound like. Turn on VoiceOver first, and "Allow VoiceOver to be
 controlled with AppleScript" in VoiceOver Utility. This takes the focus and
-presses real keys, but only while the terminal under test is in front. This part
-hasn't been run yet.
+presses real keys, but only while the terminal under test is in front. Allow about
+seven minutes a terminal. It can't notice when VoiceOver says the same phrase
+twice in a row.
 
 ## Check the builds, on macOS and Linux
 

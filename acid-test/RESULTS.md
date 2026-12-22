@@ -1,33 +1,62 @@
-# Results without VoiceOver, 22 December 2026
+# Results, 22 December 2026
 
-macOS 26, 1,238 checks in each terminal with the Rust build. The Go and
-TypeScript builds gave the same results in Ghostty, apart from the Go library's
-bug below. Nothing here has been heard yet: it's
-what the terminals show the accessibility API. Notifications were mostly not
-checked, because the terminals only send them while they have the focus.
+macOS 26 with VoiceOver, on the Rust build: Ghostty 4fab29b12, kitty c55ccef61,
+Box 261fa81, and zellij d8d0e301c in Ghostty. Each terminal ran all 45 cases
+once in front with VoiceOver on. Ghostty, kitty and zellij also ran in the
+background, where the Go and TypeScript builds gave the same results in Ghostty
+as the Rust one, apart from the Go library's bug below.
 
-| | Ghostty 4fab29b12 | kitty c55ccef61 | zellij d8d0e301c in Ghostty |
-| --- | --- | --- | --- |
-| A control named only through `labelled_by` has a name (§7.7) | no | no | no |
-| The text in a `terminal` node's cells can be read (§7.6) | no | no | no |
-| A `document`'s caret is passed on (§7.9) | no | no | no |
-| Bounds that start left of the region are cut off (§7.5) | no, mirrored | yes | yes |
-| Bounds outside the screen give a usable frame (§7.5) | no, infinite | yes | yes |
-| The pointer finds a node, with one without bounds beside it | no | yes | no |
-| Turning on mode 2509 after the tree offers its actions (§9.3) | no, not until the next update | yes | yes |
-| The screen's text is there without a tree, or with `supplement` (§11.3) | yes | no, kitty has no text for screen readers | yes |
-| A tree 64 levels deep arrives whole (§13) | yes | yes | no, zellij cuts off the last 3 |
-| A value can only be set where `set_value` is listed | no, it's offered and does nothing | the same | the same |
+What VoiceOver says depends on timing, so a phrase that was missed once isn't
+proof. A few Ghostty cases ran twice, and it's noted where the two differ.
+
+## What works everywhere
+
+Moving through a list, two items with the same name, typing, deleting and moving
+the caret, passwords, live regions one at a time, items said while typing in a
+filter keeps the focus (not in Box), French and Japanese text, and falling back
+to the screen's text when a session ends (in kitty, only the text around the
+cursor).
+
+## What a VoiceOver user gets wrong or misses
+
+| | Ghostty | kitty | Box | zellij in Ghostty |
+| --- | --- | --- | --- | --- |
+| Focus stays on row 3 while the list scrolls under it: the new item is said | no | no | no | no |
+| The same in a filter list, where `active` keeps its id: the new item is said | no | no | no | no |
+| A dialog's title is said when focus moves into it | no | no | no | no |
+| Text that appears in a `terminal` node is said (§7.6) | no | no | no | no |
+| An `active` that names a hidden node is ignored (§7.10) | no, it's said | no, it's said | no, it's said | no, it's said |
+| A live region inside a hidden group stays quiet (§7.3) | no, it's said | no, it's said | yes | no, it's said |
+| Focus and a live region change in one update: both are said | not always, the item was lost in one run of two | no, the result count was lost | yes | no, the item was lost |
+| What's typed in a filter field is said | yes | yes | no, only the result count | yes |
+| The focused item is said when a tree with live regions first appears | yes | yes | not in the filter list, only the result count | no, only the live region |
+| The focused node is said with `supplement` (§11.3) | no, twice | yes | yes | yes |
+| The last of 20 announcements at once is said | no, twice | yes | no | no |
+
+A live region that changed 50 times in a second made every terminal post 40 or
+more announcements, each cutting off the one before. §12.7 says to limit them to
+a few per second.
+
+## What the terminals show the accessibility API
+
+| | Ghostty | kitty | Box | zellij in Ghostty |
+| --- | --- | --- | --- | --- |
+| A control named only through `labelled_by` has a name (§7.7) | no | no | yes | no |
+| The text in a `terminal` node's cells can be read (§7.6) | no | no | no | no |
+| A `document`'s caret is passed on (§7.9) | no | no | yes | no |
+| Bounds that start left of the region are cut off (§7.5) | no, mirrored | yes | yes | yes |
+| Bounds outside the screen give a usable frame (§7.5) | no, infinite | yes | no, outside the window | yes |
+| The pointer finds a node, with one without bounds beside it | no | yes | no, it finds no nodes | no |
+| Turning on mode 2509 after the tree offers its actions (§9.3) | no, not until the next update | yes | yes | yes |
+| The screen's text is there without a tree, or with `supplement` (§11.3) | yes | no, kitty only gives the text around the cursor | not after `clear` | yes |
+| A tree 64 levels deep arrives whole (§13) | yes | yes | no, zellij cuts off the last 3 | no, zellij cuts off the last 3 |
+| A value can only be set where `set_value` is listed | no, it's offered and does nothing | the same | the same | the same |
 
 Lost in all of them: `busy`, `invalid`, `readonly`, `multiselectable`, `step`,
-`lang`, `described_by`, the `scroll_into_view` action, and the `value` of a
-`tab`.
-
-In kitty, 50 changes to a live region in a second gave 50 announcements, and a
-live region inside another was announced twice. That's from one run in which
-kitty was in front.
-
-Box ran twice but the results aren't reliable, see the README.
+`lang`, `described_by`, and the `value` of a `tab`. All but Box lose the
+`scroll_into_view` action. Box also loses `expanded`, `level`, `rows` and `cols`,
+the `dismiss`, `show_context_menu`, scrolling and custom actions, and it sends
+clicks for a disabled button.
 
 ## The libraries
 
@@ -40,9 +69,17 @@ Box ran twice but the results aren't reliable, see the README.
 - **Late actions (§9.3).** An action names a node and nothing else, so a
   program that reuses ids can't tell a click on the old item from one on the
   new. The `seq` of the tree the user was looking at would settle it.
-- **`active` with an unchanged id (§7.10).** Terminals present the item "when
-  `active` changes". In a list numbered by row the id stays the same while the
-  item doesn't.
+- **An unchanged id with a new item (§7.2, §7.10).** Terminals present the item
+  "when `active` changes", and nothing says what to do when the focused node
+  itself becomes something else. In a list numbered by row both happen on every
+  scroll, and all four terminals are silent. Either programs mustn't reuse ids
+  this way, or terminals must present the change.
+- **Focus and a live region in one update (§7.4).** It happens in every filter
+  list, and one of the two often gets lost. The spec could say which goes first.
+- **Live regions that are there from the start (§7.4).** Whether they're news
+  isn't said. Through zellij they're spoken, over the focused item.
+- **Live regions inside each other (§7.4).** Three of the four post the same
+  change twice, though VoiceOver says it once.
 - **Focus on a hidden node (§7.3, §8.1).** Allowed, with nothing said about what
   the terminal should do.
 - **Depth and multiplexers (§10.2, §13).** A program may use all 64 levels, a
