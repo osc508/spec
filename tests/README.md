@@ -1,0 +1,40 @@
+# Shared test examples
+
+Messages with the correct result written next to each, so that every implementation of OSC 508 reads the spec the same way. Each file is a JSON array. Every example has a `name`, which is unique in its file, and the `section` of the spec it comes from.
+
+If an example and the spec disagree, the spec is right, and the example has a bug.
+
+To change the examples, edit `build.mjs`, run `node tests/build.mjs`, and commit the JSON files too.
+
+## updates.json: for terminals and multiplexers
+
+Decoded update payloads (§8).
+
+| Field | Meaning |
+| --- | --- |
+| `before` | Payloads to apply first, all valid. Absent means there is no tree yet. |
+| `update` | The payload to test, as JSON text. Parse it exactly as written, because some examples depend on how a number is written or on a repeated name. |
+| `result` | `applied`; `rejected` (§8.4); or `incomplete`, for a payload that doesn't decode (§3.3). |
+| `expect` | What the tree has afterwards. Only what matters to the example is listed. |
+
+In `expect`, `null` means the tree doesn't have that field. Nodes are listed by id, and a `null` node isn't in the tree. For a boolean, `null` and `false` are the same, and for a list `null` and `[]` are. A `region` always has its `cursor` filled in.
+
+## messages.json: for terminals and multiplexers
+
+What a program writes, as raw bytes (§3). Before each example, start a session with mode 2508 and a consumer attached.
+
+Each entry in `writes` has the `bytes` of one write, and how many milliseconds pass before it (`after`). `expect` has the `seq` of the tree at the end, or `null` if there is none, and the announcements made.
+
+## replies.json: for libraries
+
+What a terminal sends, as raw bytes (§5, §9.3). Each string in `reads` is one read from the terminal. `expect` lists the messages the library should find, in order. Sizes in capabilities are in bytes.
+
+An example with `node` is about an action on a node with those fields. In the others, treat every node as one that lists the action.
+
+## What isn't covered
+
+Detection, how long to wait before sending `demand` again, bounds on screen, and what a screen reader says.
+
+## Licence
+
+MIT, like the examples in the spec.
