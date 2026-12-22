@@ -33,8 +33,8 @@ RELATIONS = ("children", "labelled_by", "described_by", "controls")
 # Things a library may leave out or change on purpose.
 FALSE = ("busy", "disabled", "required", "invalid", "protected", "multiline", "multiselectable", "readonly")
 # What's wrong in a library's last release, so that it's shown without failing.
-GO_COMBOBOX = "the Go library can't leave out a combobox's value, which makes one that opens a menu a text field (§7.10)"
-KNOWN = {("go", "states"): GO_COMBOBOX, ("go", "combos"): GO_COMBOBOX}
+GO_COMBOBOX = "the Go library can't say that a combobox is empty without a caret or set_value, so it looks like one that opens a menu (§7.10)"
+KNOWN = {("go", "combos"): GO_COMBOBOX}
 
 
 def shape(nodes, root, focus):

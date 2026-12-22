@@ -60,9 +60,10 @@ clicks for a disabled button.
 
 ## The libraries
 
-- **Go:** a `combobox` always gets a `value`, so one that only opens a menu
-  becomes a text field (§7.10). The library sends an empty value for every field
-  that has none, and `Element` has no way to say that there isn't one.
+- **Go:** an empty `combobox` that the user can type in looks like one that only
+  opens a menu (§7.10), unless it has a `Selection` or offers `set_value`.
+  `Element` can't tell an empty value from none. Until 0.1.2 it was the other way
+  around: every `combobox` looked like a text field.
 
 ## Questions for the spec
 
