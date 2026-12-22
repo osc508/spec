@@ -49,7 +49,7 @@ Another purpose is to help clarify the value proposition of OSC 508 for the deve
 - [Nanocoder](https://github.com/osc508/nanocoder/pull/1)
 - [wiki-cli](https://github.com/osc508/wiki-cli/pull/1)
 
-## Governance
+## Discussions
 
 The OSC 508 spec repo has discussions enabled. Take a look at the [open discussions](https://github.com/osc508/spec/discussions), and [create a new one](https://github.com/osc508/spec/discussions/new/choose) if you have something new to bring up.
 
