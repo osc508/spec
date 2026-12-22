@@ -33,6 +33,10 @@ cursor).
 | The focused node is said with `supplement` (§11.3) | no, twice | yes | yes | yes |
 | The last of 20 announcements at once is said | no, twice | yes | no | no |
 
+The two rows about hidden nodes have since been fixed in Ghostty, kitty and Box,
+and §11.2 now says what focus on a hidden node does. That hasn't been heard with
+VoiceOver yet.
+
 A live region that changed 50 times in a second made every terminal post 40 or
 more announcements, each cutting off the one before. §12.7 says to limit them to
 a few per second.
@@ -81,8 +85,6 @@ clicks for a disabled button.
   isn't said. Through zellij they're spoken, over the focused item.
 - **Live regions inside each other (§7.4).** Three of the four post the same
   change twice, though VoiceOver says it once.
-- **Focus on a hidden node (§7.3, §8.1).** Allowed, with nothing said about what
-  the terminal should do.
 - **Depth and multiplexers (§10.2, §13).** A program may use all 64 levels, a
   terminal need take no more, and a multiplexer adds some of its own.
 - **`replace` for inline programs (§7.5, §11.3).** It hides the shell's output

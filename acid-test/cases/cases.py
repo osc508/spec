@@ -170,9 +170,9 @@ def _(t):
     yield Step("only text", hear=["Hermit"], checks=[("the text is somewhere", lambda v: v.has("Hermit"))])
 
 
-@case("hidden", "7.3", "Hidden parts, and focus on them", raw=True)
+@case("hidden", "7.3, 7.10, 11.2", "Hidden parts, and focus on them", raw=True)
 def _(t):
-    """The spec lets focus name a hidden node, and doesn't say what the terminal should do with it."""
+    """Nothing inside a hidden node may be said, whatever leads to it: focus, active or a live region. Focus goes to what's around it instead."""
     items = [node(2, "group", "Curtain", [3, 4], hidden=True), node(3, "button", "Behind", actions=["click"]), node(4, "status", "Whisper"), node(5, "button", "Infront", actions=["click"])]
     t.show([group("Stage", [2, 5]), *items], focus=5)
     yield Step("a hidden group", hear=["Infront"], hush=["Behind", "Whisper"])
@@ -180,7 +180,7 @@ def _(t):
     yield Step("a live region in it changes", hush=["Whisper"], checks=[("nothing announced", lambda v: (lambda a: None if a is None else not a)(v.announced("Whisper")))])
     t.patch(focus=3)
     yield Step("focus moves inside it", hush=["Behind"], checks=[
-        ("the focus is on something that shows", lambda v: None if not v.focused else bool(v.focused and "Behind" not in v.focused.text))])
+        ("the focus is on what's around it", lambda v: v.is_at("Stage"))])
     t.patch(t.change(2, hidden=False))
     yield Step("then it's shown", hear=["Behind"], focused="Behind")
     items = [node(2, "text", "Hidden grape", hidden=True), node(3, "button", description="fromhidden", labelled_by=[2], actions=["click"])]
@@ -190,6 +190,10 @@ def _(t):
     items[1]["hidden"] = True
     t.show([group("Shelf", [2]), node(2, "listbox", "Trees", items, active=11), *items], focus=2)
     yield Step("a hidden item is active", hush=["cedar"], checks=[
+        ("the list has the focus", lambda v: None if not v.focused else bool(v.focused and "Trees" in v.focused.text))])
+    items = options(["amber", "cedar"])
+    t.show([group("Shelf", [2, 3]), node(2, "listbox", "Trees", active=11), node(3, "group", "Curtain", items, hidden=True), *items], focus=2)
+    yield Step("an item in a hidden group is active", hush=["cedar"], checks=[
         ("the list has the focus", lambda v: None if not v.focused else bool(v.focused and "Trees" in v.focused.text))])
 
 
