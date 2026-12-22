@@ -45,7 +45,8 @@ full and once. For comparison, on the same Mac with the same text:
 | `confirm()` in Chrome | (address) says window, In (address) says description, Really There is no way back, group 4 items, OK button |
 | `confirm()` in Safari, twice | Cancel button. The message only came when the dialog closed |
 
-The terminals say "dialog" at the end too since then, which hasn't been heard.
+The terminals say "dialog" at the end too since then: "Cancel button", then
+"Really, There is no way back, dialog".
 
 The phrases in this file come from VoiceOver's last phrase, which also has what
 was cut off after a few hundredths of a second. So something listed as said may
@@ -53,8 +54,20 @@ not have been heard. The dialog results were checked against the time between
 phrases.
 
 The two rows about hidden nodes have since been fixed in Ghostty, kitty and Box,
-and §11.2 now says what focus on a hidden node does. That hasn't been heard with
-VoiceOver yet.
+and §11.2 now says what focus on a hidden node does. With VoiceOver, nothing
+hidden is said in any of the three.
+
+The first two rows, where a name changes and the id doesn't, have been changed in
+Ghostty, kitty and Box too: they announce the new name, as §11.2 now asks. The
+`rename` case, a button that changes its label, was added for it. VoiceOver now
+says the new name once and in full in all four terminals: "Play" for the button,
+"dune" for the row, and "birch, 1 of 1" after the echo of the typed letter. Of
+fifty labels in a second it says the first it catches and the last. It also said
+every row while real key presses scrolled a list numbered by row in Ghostty, kitty
+and Box.
+
+Box still says nothing when a node keeps its id and gets another role, such as a
+row that becomes a button, and its element keeps the old role.
 
 A live region that changed 50 times in a second made every terminal post 40 or
 more announcements, each cutting off the one before. §12.7 says to limit them to
@@ -96,8 +109,8 @@ clicks for a disabled button.
 - **An unchanged id with a new item (§7.2, §7.10).** Terminals present the item
   "when `active` changes", and nothing says what to do when the focused node
   itself becomes something else. In a list numbered by row both happen on every
-  scroll, and all four terminals are silent. Either programs mustn't reuse ids
-  this way, or terminals must present the change.
+  scroll, and all four terminals are silent. Settled since: terminals must
+  present the change (§11.2), and programs should give items their own ids (§7.2).
 - **Focus and a live region in one update (§7.4).** It happens in every filter
   list, and one of the two often gets lost. The spec could say which goes first.
 - **Live regions that are there from the start (§7.4).** Whether they're news

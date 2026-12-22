@@ -209,21 +209,43 @@ def _(t):
     yield Step("on cedar", hear=["cedar"], focused="cedar")
 
 
-@case("same-id", "7.2", "An id that means something else now")
+@case("same-id", "7.2, 11.2", "An id that means something else now")
 def _(t):
-    """Many programs number nodes by screen row, so when a list scrolls, row 2 keeps its id and its focus but has another item in it.
-    Nothing moved, as far as the ids say, yet the user is on something new."""
+    """Many programs number nodes by screen row, so when a list scrolls, row 3 keeps its id and its focus but has another item in it.
+    Nothing moved, as far as the ids say, so the terminal has to say that the name changed."""
     names = ["amber", "birch", "cedar", "dune", "elder", "fig"]
     t.show([group("Rows", [2]), node(2, "listbox", "Scrolling", [10, 11, 12]), *options(names[:3], current=2)], focus=12)
     yield Step("on row 3, cedar", hear=["cedar"], focused="cedar")
     t.patch(*options(names[1:4], current=2))
     yield Step("scrolled: row 3 is dune", hear=["dune"], focused="dune", checks=[
-        ("the change is reported", lambda v: None if not v.front else any("dune" in str(n.get(a, "")) for n in v.notes for a in ("AXValue", "AXTitle", "AXDescription")))])
+        ("the change is reported", lambda v: None if not v.front else any("dune" in str(n.get(a, "")) for n in v.notes for a in ("AXValue", "AXTitle", "AXDescription"))),
+        ("it's announced", lambda v: v.announced("dune"))])
     t.patch(node(12, "button", "Elder", actions=["click"]))
     yield Step("row 3 is a button", hear=["Elder", "button"], focused="Elder", checks=[("with a button's role", lambda v: v.el("Elder").role == "AXButton")])
     t.patch(node(2, "listbox", "Scrolling", [12, 11, 10]))
     yield Step("the same nodes in another order", hush=["Elder"], focused="Elder", checks=[
         ("the order follows", lambda v: v.el("Elder").i < v.el("cedar").i)])
+
+
+@case("rename", "7.2, 11.2, 12.7", "A button that changes its label")
+def _(t):
+    """The same button with a new label keeps its id. The new label should be heard where the user is and nowhere else, and one that never settles shouldn't talk nonstop."""
+    t.show([group("Player", [2, 3]), node(2, "button", "Pause", actions=["click"]), node(3, "button", "Shuffle", actions=["click"])], focus=2)
+    yield Step("on Pause", hear=["Pause"], focused="Pause")
+    t.patch(t.change(2, label="Play"))
+    yield Step("Pause is now Play", once=["Play"], focused="Play", checks=[("it's announced", lambda v: v.announced("Play"))])
+    t.patch(t.change(3, label="Repeat"))
+    yield Step("the other button changes", hush=["Repeat"], focused="Play", checks=[
+        ("it isn't announced", lambda v: None if not v.front else not v.announced("Repeat"))])
+    for i in range(2, 101, 2):
+        t.patch(t.change(2, label=f"Loading {i} percent"))
+        t.sleep(ms=20)
+    yield Step("fifty labels in a second", hear=["100 percent"], wait=6.5, focused="100 percent", checks=[
+        ("the last one is announced", lambda v: v.announced("100 percent")),
+        ("not announced 50 times", lambda v: None if not v.front else (lambda n: (n <= 5, n))(sum("percent" in str(x.get("announcement", "")) for x in v.notes)))])
+    t.patch(t.change(2, label="Stop"), focus=3)
+    yield Step("the focus leaves as it changes", hear=["Repeat"], hush=["Stop"], focused="Repeat", checks=[
+        ("the old button isn't announced", lambda v: None if not v.front else not v.announced("Stop"))])
 
 
 @case("reparent", "8.3", "A node that moves to another parent")
@@ -301,16 +323,16 @@ def _(t):
     yield Step("set to git from outside", checks=[("the text arrived", lambda v: "git" in str(v.el("Search")["AXValue"])), ("so did the results", lambda v: v.has("git commit"))])
 
 
-@case("active-same-id", "7.2, 7.10", "The current item changes but its id doesn't")
+@case("active-same-id", "7.2, 7.10, 11.2", "The current item changes but its id doesn't")
 def _(t):
-    """Programs that number results by row keep active the same while the user types. The spec says to present the item when active changes, and here it doesn't."""
+    """Programs that number results by row keep active the same while the user types. The item has a new name, so the terminal still has to present it."""
     def tree(q, names):
         return [group("Finder", [2, 3]), field(2, "searchbox", "Search", q, controls=[3], active=10), node(3, "listbox", "Results", [10 + i for i in range(len(names))]), *options(names)]
     t.show(tree("", ["amber", "birch"]), focus=2)
     yield Step("amber is first", focused="Search")
     t.patch(*tree("b", ["birch"]), removed=[11])
     yield Step("birch is first, with amber's id", hear=["b", "birch"], checks=[
-        ("the terminal says the current item changed", lambda v: None if not v.front else any(n["name"] == "AXSelectedChildrenChanged" for n in v.notes) or v.announced("birch"), "gap")])
+        ("the terminal says the current item changed", lambda v: None if not v.front else any(n["name"] == "AXSelectedChildrenChanged" for n in v.notes) or v.announced("birch"))])
 
 
 @case("combos", "7.10", "Combo boxes that aren't for typing")

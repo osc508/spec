@@ -1,6 +1,6 @@
 # OSC 508 acid test
 
-45 cases that send terminals accessibility trees built to go wrong in one
+46 cases that send terminals accessibility trees built to go wrong in one
 particular way, from every role with every field to a tree whose program has
 crashed. It's for finding out what a screen reader user gets from
 [OSC 508](https://osc508.github.io), which the
