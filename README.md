@@ -52,6 +52,7 @@ Another purpose is to help clarify the value proposition of OSC 508 for the deve
 - [Konsole](https://github.com/osc508/konsole/pull/1)
 - [iTerm2](https://github.com/osc508/iTerm2/pull/1)
 - [Windows Terminal](https://github.com/osc508/windows-terminal/pull/1)
+- [Posting](https://github.com/osc508/posting/pull/1)
 
 ## Discussions
 
