@@ -31,6 +31,20 @@ What a terminal sends, as raw bytes (§5, §9.3). Each string in `reads` is one 
 
 An example with `node` is about an action on a node with those fields. In the others, treat every node as one that lists the action.
 
+## trees.json: for libraries
+
+A program's trees, and what the library sends for them (§7, §8). The names used for the protocol's fields are the protocol's own, so translate them to the library's.
+
+| Field | Meaning |
+| --- | --- |
+| `tree` | The tree the program publishes. Elements hold their `children`, and `labelled_by`, `described_by`, `controls`, `active` and `focus` hold keys, not ids. |
+| `update` | The payload to send, as the first message of the session, from a program called `t`. Ids are handed out from 1 in reading order. |
+| `format` | The tree written out for tests (§11.5), one element to a line. |
+| `then` | A second tree to publish after the first. Not every example has one. |
+| `change` | The incremental payload to send for `then`, or `null` to send nothing. |
+
+Compare payloads as JSON values, with 42 and 42.0 as the same number. The order of fields doesn't matter, but a field that isn't listed mustn't be sent.
+
 ## What isn't covered
 
 Detection, how long to wait before sending `demand` again, bounds on screen, and what a screen reader says. The [acid test](../acid-test) is for the last two.

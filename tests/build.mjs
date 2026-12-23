@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Writes the shared test examples: updates.json, messages.json and replies.json.
-// Edit the examples here, run `node tests/build.mjs`, and commit both.
+// Writes the shared test examples: updates.json, messages.json, replies.json and
+// trees.json. Edit the examples here, run `node tests/build.mjs`, and commit both.
 // README.md says what the files contain and how to use them.
 import { writeFileSync } from "node:fs";
 
@@ -301,6 +301,18 @@ reply("9.3", "set_value with a value that isn't a string", text("node=2:do=set_v
 reply("9.3", "set_selection", text("node=2:do=set_selection", '{"anchor":1,"focus":3}'), [act(2, "set_selection", { anchor: 1, focus: 3 })]);
 reply("9.3", "set_selection without a focus", text("node=2:do=set_selection", '{"anchor":1}'), []);
 reply("9.3", "set_selection with a fraction", text("node=2:do=set_selection", '{"anchor":1.5,"focus":3}'), []);
+reply("9.3", "set_selection with offsets written as 1.0", text("node=2:do=set_selection", '{"anchor":1.0,"focus":3.0}'), [act(2, "set_selection", { anchor: 1, focus: 3 })]);
+reply("9.3", "set_selection with a negative offset", text("node=2:do=set_selection", '{"anchor":-1,"focus":3}'), []);
+reply("9.3", "set_value with null and a number", text("node=2:do=set_value", '{"value":null,"num":4}'), [act(2, "set_value", { num: 4 })]);
+reply("3.3", "set_value with half a surrogate pair", text("node=2:do=set_value", '{"value":"\\ud83d"}'), []);
+reply("3.3", "set_value that isn't UTF-8", text("node=2:do=set_value", Buffer.from('{"value":"\xff"}', "latin1")), []);
+reply("3.3", "text action with every chunk in one sequence", text("node=2:do=set_value:i=1:n=0", '{"value":"hi"}'), [act(2, "set_value", { value: "hi" })]);
+reply("3.3", "first chunk of a text action", text("node=2:do=set_value:i=1:n=0:m=1", '{"value":"hi"}'), []);
+reply("3.3", "last chunk of a text action, without the first", text("node=2:do=set_value:i=1:n=1", '{"value":"hi"}'), []);
+reply("9.3", "text action with something else among the base64", text("node=2:do=set_value", '{"value":"hi"}').replace("eyJ2", "eyJ2!"), []);
+reply("9.3", "text action on a node above the largest id", text("node=4294967298:do=set_value", '{"value":"hi"}'), []);
+reply("9.3", "text action on a node with a fraction", text("node=2.5:do=set_value", '{"value":"hi"}'), []);
+reply("9.3", "text action on a node in hexadecimal", text("node=0x2:do=set_value", '{"value":"hi"}'), []);
 reply("9.3", "text action that isn't base64", "\x1b]508;t=action:node=2:do=set_value;!!!!\x1b\\", []);
 reply("9.3", "text action with an unknown name", text("node=2:do=sing", '{"value":"hi"}'), []);
 reply("9.3", "text action on node 0", text("node=0:do=set_value", '{"value":"hi"}'), []);
@@ -316,3 +328,93 @@ reply("3.2", "among keystrokes", "a\x1b[A\x1b[?508;2yb\x1b[?508;3y", [demand(), 
 reply("3.2", "a sequence cut off by another", "\x1b[?508;2\x1b[?508;3y", [{ kind: "idle" }]);
 
 write("replies.json", replies);
+
+// ----------------------------------------------------------------- trees.json
+
+const trees = [];
+// `sent` is what goes on the wire for each of the tree's elements, without `id`.
+// Ids count from 1 in reading order, as every library gives them out.
+const element = (role, fields = {}, children) => ({ role, ...fields, ...(children && { children }) });
+const sends = (section, name, tree, sent, text, extra = {}) =>
+  trees.push({
+    name,
+    section,
+    tree,
+    update: { seq: 1, full: true, root: 1, focus: 1, name: "t", presentation: "replace", region: null, ...extra, nodes: sent.map((node, i) => ({ id: i + 1, ...node })) },
+    format: text,
+  });
+// One element, whose fields are sent as `sent`.
+const one = (section, name, role, fields, sent, text, extra) =>
+  sends(section, name, { root: element(role, fields), ...extra }, [{ role, ...sent }], text, extra);
+
+sends(
+  "8.2",
+  "a list with an option focused",
+  { root: element("listbox", { key: "list", label: "Files" }, [element("option", { key: "a", label: "a", selected: true, pos: 1, size: 2, actions: ["click"] }), element("option", { key: "b", label: "b", selected: false, pos: 2, size: 2, actions: ["click"] })]), focus: "a" },
+  [
+    { role: "listbox", label: "Files", children: [2, 3] },
+    { role: "option", label: "a", selected: true, pos: 1, size: 2, actions: ["click"] },
+    { role: "option", label: "b", selected: false, pos: 2, size: 2, actions: ["click"] },
+  ],
+  'listbox "Files"\n  option "a" selected 1/2 [click] *\n  option "b" 2/2 [click]',
+  { focus: 2 },
+);
+// What changed since the example before `then`.
+Object.assign(trees.at(-1), {
+  then: { root: element("listbox", { key: "list", label: "Files" }, [element("option", { key: "a", label: "a", selected: false, pos: 1, size: 2, actions: ["click"] }), element("option", { key: "b", label: "b", selected: false, pos: 2, size: 2, actions: ["click"] })]), focus: "b" },
+  change: { seq: 2, focus: 3, nodes: [{ id: 2, role: "option", label: "a", selected: false, pos: 1, size: 2, actions: ["click"] }] },
+});
+sends("8.3", "only the focus moves", { root: element("group", {}, [element("button", { key: "a" }), element("button", { key: "b" })]), focus: "a" }, [{ role: "group", children: [2, 3] }, { role: "button" }, { role: "button" }], "group\n  button *\n  button", { focus: 2 });
+Object.assign(trees.at(-1), { then: { root: trees.at(-1).tree.root, focus: "b" }, change: { seq: 2, focus: 3 } });
+sends("8.5", "nothing changes", { root: element("text", { label: "a" }) }, [{ role: "text", label: "a" }], 'text "a"');
+Object.assign(trees.at(-1), { then: trees.at(-1).tree, change: null });
+sends("8.1", "a focus that isn't in the tree means the root", { root: element("group", { key: "a" }), focus: "b" }, [{ role: "group" }], "group");
+sends(
+  "7.2",
+  "a second element with the same key",
+  { root: element("group", {}, [element("button", { key: "a", label: "1" }), element("button", { key: "a", label: "2" })]) },
+  [{ role: "group", children: [2, 3] }, { role: "button", label: "1" }, { role: "button", label: "2" }],
+  'group\n  button "1"\n  button "2"',
+);
+one("7.3", "states", "checkbox", { checked: "mixed", busy: true, disabled: true, required: true, invalid: true, readonly: true }, { checked: "mixed", busy: true, disabled: true, required: true, invalid: true, readonly: true }, "checkbox checked=mixed busy disabled required invalid readonly");
+one("7.3", "false isn't the same as absent", "button", { checked: false, expanded: false, pressed: false }, { checked: false, expanded: false, pressed: false }, "button checked=false pressed=false collapsed");
+one("7.3", "open and pressed", "button", { expanded: true, pressed: true }, { expanded: true, pressed: true }, "button pressed=true expanded");
+one("7.3", "a list that takes several", "listbox", { multiselectable: true }, { multiselectable: true }, "listbox multiselectable");
+one("7.3", "a slider", "slider", { label: "Volume", num: 42, min: 0, max: 100, step: 0.5 }, { label: "Volume", num: 42, min: 0, max: 100, step: 0.5 }, 'slider "Volume" num=42');
+one("7.3", "a number without a range", "meter", { num: 0.25 }, { num: 0.25 }, "meter num=0.25");
+one("7.3", "a cell counts from 0", "cell", { row: 0, col: 3 }, { row: 0, col: 3 }, "cell");
+one("7.3", "a column without a row", "cell", { col: 0 }, { col: 0 }, "cell");
+one("7.3", "a heading", "heading", { label: "Log", level: 2, lang: "sv" }, { label: "Log", level: 2, lang: "sv" }, 'heading "Log" level=2');
+one("7.3", "an unknown size", "option", { pos: 3 }, { pos: 3 }, "option 3/?");
+one("7.3", "a place in a set counts from 1", "option", { pos: 0, level: 0 }, {}, "option");
+one("7.3", "empty text isn't sent", "group", { label: "", description: "", placeholder: "", lang: "" }, {}, "group");
+one("7.4", "a live region", "group", { live: "polite" }, { live: "polite" }, "group");
+one("7.5", "bounds", "button", { bounds: [2, 0, 10, 1] }, { bounds: [2, 0, 10, 1] }, "button");
+one("7.5", "a region with a cursor", "group", {}, {}, "group", { region: { rows: 4, cursor: 0 } });
+one("7.5", "a region that ends at the cursor", "group", {}, {}, "group", { region: { rows: 4 } });
+one("8.6", "a cursor outside the region", "group", {}, {}, "group", { region: { rows: 4, cursor: 9 } });
+trees.at(-1).update.region = { rows: 4 };
+one("8.6", "a region without rows", "group", {}, {}, "group", { region: { rows: 0 } });
+trees.at(-1).update.region = null;
+one("11.3", "a tree that adds to the text", "group", {}, {}, "group", { presentation: "supplement" });
+sends(
+  "7.10",
+  "relationships",
+  { root: element("group", {}, [element("combobox", { key: "q", value: "x", sel: { anchor: 1, focus: 1 }, labelled_by: ["c", "gone"], described_by: ["c"], controls: ["l"], active: "o" }), element("listbox", { key: "l" }, [element("option", { key: "o" })]), element("text", { key: "c", label: "Find" })]), focus: "q" },
+  [{ role: "group", children: [2, 3, 5] }, { role: "combobox", value: "x", sel: { anchor: 1, focus: 1 }, labelled_by: [5], described_by: [5], controls: [3], active: 4 }, { role: "listbox", children: [4] }, { role: "option" }, { role: "text", label: "Find" }],
+  'group\n  combobox value="x" caret=1 *\n  listbox\n    option\n  text "Find"',
+  { focus: 2 },
+);
+one("7.3", "an empty text field", "textbox", { value: "", placeholder: "Name", description: "Required" }, { value: "", placeholder: "Name", description: "Required" }, 'textbox value="" placeholder="Name" (Required)');
+one("7.8", "a selection past the end of the value", "textbox", { value: "👋é", sel: { anchor: 0, focus: 9 } }, { value: "👋é", sel: { anchor: 0, focus: 2 } }, 'textbox value="👋é" caret=2');
+one("12.3", "a secret", "textbox", { label: "Key", value: "hunter2", sel: { anchor: 7, focus: 7 }, protected: true }, { label: "Key", protected: true }, 'textbox "Key" value="" protected');
+one("9.2", "custom actions", "option", { actions: ["click"], custom_actions: [{ id: 0, label: "Zero" }, { id: 3, label: "Stage" }] }, { actions: ["click"], custom_actions: [{ id: 3, label: "Stage" }] }, "option [click, Stage]");
+one("9.1", "custom isn't listed with the standard actions", "option", { actions: ["custom", "click"] }, { actions: ["click"] }, "option [click]");
+one("13", "17 custom actions", "option", { custom_actions: Array.from({ length: 17 }, (_, i) => ({ id: i + 1, label: "a" })) }, { custom_actions: Array.from({ length: 16 }, (_, i) => ({ id: i + 1, label: "a" })) }, `option [${Array(16).fill("a").join(", ")}]`);
+one("12.1", "control characters", "textbox", { label: "a\x1b[31m\nb\x9b", value: "a\n\tb" }, { label: "a [31m b ", value: "a  b" }, 'textbox "a [31m b " value="a  b"');
+one("12.1", "lines", "textbox", { value: "a\n\tb\r", multiline: true }, { value: "a\n\tb ", multiline: true }, 'textbox value="a\\n\\tb "');
+one("12.1", "lines of code", "code", { value: "a\nb" }, { value: "a\nb" }, 'code value="a\\nb"');
+one("13", "text of 1024 bytes", "text", { label: "a".repeat(1024) }, { label: "a".repeat(1024) }, `text "${"a".repeat(1024)}"`);
+one("13", "text over 1024 bytes", "text", { label: "é".repeat(513) }, { label: `${"é".repeat(510)}…` }, `text "${"é".repeat(510)}…"`);
+
+write("trees.json", trees);
