@@ -48,6 +48,8 @@ Another purpose is to help clarify the value proposition of OSC 508 for the deve
 - [Ink](https://github.com/osc508/ink/pull/1)
 - [Nanocoder](https://github.com/osc508/nanocoder/pull/1)
 - [wiki-cli](https://github.com/osc508/wiki-cli/pull/1)
+- [GNOME Terminal](https://github.com/osc508/vte/pull/1)
+- [Konsole](https://github.com/osc508/konsole/pull/1)
 
 ## Discussions
 
