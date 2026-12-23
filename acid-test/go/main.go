@@ -739,13 +739,18 @@ func main() {
 }
 
 func session(start, control string, raw bool) error {
-	saved, err := term.MakeRaw(0)
+	saved, err := term.MakeRaw(int(os.Stdin.Fd()))
 	if err != nil {
 		return err
 	}
+	plain, err := interpretEscapes()
+	if err != nil {
+		return err
+	}
+	defer plain()
 	defer func() {
 		write("\x1b[?7h\x1b[?1049l")
-		_ = term.Restore(0, saved)
+		_ = term.Restore(int(os.Stdin.Fd()), saved)
 	}()
 	write("\x1b[?1049h\x1b[?7l")
 	p := newProgram(raw)
@@ -755,7 +760,11 @@ func session(start, control string, raw bool) error {
 
 	supported := p.supported()
 	if control != "" {
-		conn, err := net.Dial("unix", control)
+		network := "unix"
+		if address, isTCP := strings.CutPrefix(control, "tcp:"); isTCP { // Python has no Unix sockets on Windows
+			network, control = "tcp", address
+		}
+		conn, err := net.Dial(network, control)
 		if err != nil {
 			return err
 		}

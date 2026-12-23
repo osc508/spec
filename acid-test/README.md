@@ -94,6 +94,20 @@ presses real keys, but only while the terminal under test is in front. Allow abo
 seven minutes a terminal. It can't notice when VoiceOver says the same phrase
 twice in a row.
 
+## Check Windows Terminal with NVDA
+
+Build the Go program with `GOOS=windows go build -o acid-test.exe .` in `go`, and
+start NVDA with `--log-level=12 --log-file=nvda.log`. Then, on the Windows
+desktop:
+
+```bash
+python runner/windows.py WindowsTerminal.exe acid-test.exe nvda.log out.json
+```
+
+This compares what NVDA says, from its log, with what each step should sound
+like. Add case ids separated by commas to run only those. It presses real keys,
+but only while the terminal under test is in front.
+
 ## Check the builds, on macOS and Linux
 
 ```bash
