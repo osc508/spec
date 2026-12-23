@@ -34,7 +34,7 @@ A terminal emulator with OSC 508 support in turn makes that accessibility tree a
 
 ## Proof of concept
 
-OSC 508 is currently being refined through a series of proofs of concept. This process involves patching in OSC 508 support to well known existing programs and terminal emulators. Identifying [ecosystem obstacles](https://github.com/osc508/spec/discussions/categories/ecosystem-obstacles) as well as [potential spec improvements](https://github.com/osc508/spec/discussions/categories/potential-spec-improvements) is the primary purpose of this.
+OSC 508 is currently being refined through a series of proofs of concept. This process involves patching in OSC 508 support to well known existing programs and terminal emulators. Identifying [ecosystem obstacles](https://github.com/orgs/osc508/discussions/categories/ecosystem-obstacles) as well as [potential spec improvements](https://github.com/orgs/osc508/discussions/categories/potential-spec-improvements) is the primary purpose of this.
 
 Another purpose is to help clarify the value proposition of OSC 508 for the developer community in general and for key stakeholders such as the maintainers of this software in particular. If the user impact of OSC 508 is unclear to you after reading the high-level overview above, the "Before" and "After" screen recordings at the links below will probably help to clarify things.
 
@@ -57,7 +57,7 @@ Another purpose is to help clarify the value proposition of OSC 508 for the deve
 
 ## Discussions
 
-The OSC 508 spec repo has discussions enabled. Take a look at the [open discussions](https://github.com/osc508/spec/discussions), and [create a new one](https://github.com/osc508/spec/discussions/new/choose) if you have something new to bring up.
+The OSC 508 organization has discussions enabled. Take a look at the [open discussions](https://github.com/orgs/osc508/discussions), and [create a new one](https://github.com/orgs/osc508/discussions/new/choose) if you have something new to bring up.
 
 ## Status
 
