@@ -50,6 +50,7 @@ Another purpose is to help clarify the value proposition of OSC 508 for the deve
 - [wiki-cli](https://github.com/osc508/wiki-cli/pull/1)
 - [GNOME Terminal](https://github.com/osc508/vte/pull/1)
 - [Konsole](https://github.com/osc508/konsole/pull/1)
+- [iTerm2](https://github.com/osc508/iTerm2/pull/1)
 
 ## Discussions
 
