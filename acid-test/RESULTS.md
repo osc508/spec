@@ -66,8 +66,9 @@ fifty labels in a second it says the first it catches and the last. It also said
 every row while real key presses scrolled a list numbered by row in Ghostty, kitty
 and Box.
 
-Box still says nothing when a node keeps its id and gets another role, such as a
-row that becomes a button, and its element keeps the old role.
+Box said nothing when a node kept its id and got another role, such as a row that
+becomes a button, and its element kept the old role. It now says "Elder button
+(3 of 3)", like the others.
 
 A live region that changed 50 times in a second made every terminal post 40 or
 more announcements, each cutting off the one before. §12.7 says to limit them to

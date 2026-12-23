@@ -221,7 +221,7 @@ def _(t):
         ("the change is reported", lambda v: None if not v.front else any("dune" in str(n.get(a, "")) for n in v.notes for a in ("AXValue", "AXTitle", "AXDescription"))),
         ("it's announced", lambda v: v.announced("dune"))])
     t.patch(node(12, "button", "Elder", actions=["click"]))
-    yield Step("row 3 is a button", hear=["Elder", "button"], focused="Elder", checks=[("with a button's role", lambda v: v.el("Elder").role == "AXButton")])
+    yield Step("row 3 is a button", hear=["Elder", "button"], focused="Elder", checks=[("with a button's role", lambda v: v.el("Elder")["AXRole"] == "AXButton")])
     t.patch(node(2, "listbox", "Scrolling", [12, 11, 10]))
     yield Step("the same nodes in another order", hush=["Elder"], focused="Elder", checks=[
         ("the order follows", lambda v: v.el("Elder").i < v.el("cedar").i)])
