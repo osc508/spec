@@ -459,12 +459,13 @@ class Program {
 
 /** A node as the library takes it, with its id as its key. */
 function element(node: Node, children: Element[]): Element {
-  const { id, children: _, sel, custom_actions, labelled_by, described_by, active, controls, ...same } = node
+  const { id, children: _, sel, custom_actions, labelled_by, described_by, active, controls, bounds, ...same } = node
   const keys = (ids?: number[]) => ids?.map(String)
   return {
     ...(same as unknown as Element),
     key: String(id),
     children,
+    bounds: bounds && { col: bounds[0], row: bounds[1], cols: bounds[2], rows: bounds[3] },
     selection: sel,
     customActions: custom_actions,
     labelledBy: keys(labelled_by),

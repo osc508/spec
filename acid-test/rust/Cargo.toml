@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 base64 = "0.22.1"
-osc508 = "0.1.1"
+osc508 = "0.2.0"
 regex = { version = "1.12", default-features = false, features = ["std", "unicode-perl"] }
 rustix = { version = "1.1.2", features = ["event", "stdio", "termios"] }
 serde_json = { version = "1.0.145", features = ["preserve_order"] }

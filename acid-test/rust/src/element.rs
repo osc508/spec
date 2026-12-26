@@ -1,6 +1,6 @@
 //! Between the cases' JSON and the library's types.
 
-use osc508::{Action, ActionName, Checked, CustomAction, Element, Live, Presentation, Region, Role, Selection};
+use osc508::{Action, ActionName, Bounds, Checked, CustomAction, Element, Live, Presentation, Region, Role, Selection};
 use serde_json::{Value, json};
 
 #[rustfmt::skip]
@@ -80,7 +80,12 @@ pub fn element(node: &Value, children: Vec<Element>) -> Element {
             "assertive" => Live::Assertive,
             _ => Live::Polite,
         }),
-        bounds: node["bounds"].as_array().map(|b| [0, 1, 2, 3].map(|i| small(&b[i]))),
+        bounds: node["bounds"].as_array().map(|b| Bounds {
+            col: small(&b[0]),
+            row: small(&b[1]),
+            cols: small(&b[2]),
+            rows: small(&b[3]),
+        }),
         selection: serde_json::from_value::<Selection>(node["sel"].clone()).ok(),
         labelled_by: keys(&node["labelled_by"]),
         described_by: keys(&node["described_by"]),

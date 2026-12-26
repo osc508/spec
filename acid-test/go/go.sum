@@ -1,5 +1,5 @@
-github.com/osc508/go v0.1.2 h1:5ijFPAxAf/IAqgWw/rkAZURYlvF+Y4oSPwo2oWYIQ80=
-github.com/osc508/go v0.1.2/go.mod h1:NxktcsxxcJ+PNma863mosWIsLGZiaADpRnIAe3P1ERs=
+github.com/osc508/go v0.2.0 h1:v+AOxJ5HwOHNibb08BKKv2XMSA78Tf8LkO7WIL9P/2Q=
+github.com/osc508/go v0.2.0/go.mod h1:NxktcsxxcJ+PNma863mosWIsLGZiaADpRnIAe3P1ERs=
 golang.org/x/sys v0.39.0 h1:CvCKL8MeisomCi6qNZ+wbb0DN9E5AATixKsvNtMoMFk=
 golang.org/x/sys v0.39.0/go.mod h1:OgkHotnGiDImocRcuBABYBEXf8A9a87e/uXjp9XT3ks=
 golang.org/x/term v0.38.0 h1:PQ5pkm/rLO6HnxFR7N2lJHOZX6Kez5Y1gDSJla6jo7Q=

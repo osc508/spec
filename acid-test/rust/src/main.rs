@@ -245,7 +245,7 @@ impl Program {
     fn announce(&mut self, text: &str, priority: &str) {
         if !self.raw {
             let priority = if priority == "assertive" { Priority::Assertive } else { Priority::Polite };
-            self.client.announce(text, priority);
+            let _ = self.client.announce(text, priority);
         } else if self.enabled {
             let payload = json!({ "text": text, "priority": priority });
             write(&self.encode("announce", &payload, false, None).concat());
