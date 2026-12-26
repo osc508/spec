@@ -40,6 +40,11 @@ func plain(_ v: Any?, _ ids: [AXUIElement: Int]) -> Any {
     if let a = v as? [Any] { return a.map { plain($0, ids) } }
     if let s = v as? String { return s }
     if let s = v as? NSAttributedString { return s.string }
+    if let d = v as? Data {  // AXCustomContent
+        let types = [NSArray.self, AXCustomContent.self]
+        let content = try? NSKeyedUnarchiver.unarchivedObject(ofClasses: types, from: d) as? [AXCustomContent]
+        return content.map { $0.map { $0.label.isEmpty ? $0.value : "\($0.label): \($0.value)" }.joined(separator: ", ") } ?? String(describing: d)
+    }
     if let n = v as? NSNumber { return n.doubleValue.isFinite ? n : String(describing: n) }
     return String(describing: v)
 }
