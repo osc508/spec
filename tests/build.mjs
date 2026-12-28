@@ -63,8 +63,8 @@ ignored("8.6", "unknown live value", "live", '"loud"');
 ignored("8.6", "unknown checked value", "checked", '"yes"');
 kept("8.6", "checked mixed", "checked", '"mixed"');
 ignored("8.6", "selected as a string", "selected", '"true"');
-applied("8.6", "protected that isn't a boolean counts as true", only('"role":"textbox","protected":"yes","value":"hunter2"'), { nodes: { 1: { protected: true, value: null } } });
-applied("12.3", "a protected node's value is dropped", only('"role":"textbox","protected":true,"value":"hunter2","sel":{"anchor":7,"focus":7}'), { nodes: { 1: { protected: true, value: null, sel: null } } });
+applied("8.6", "secret that isn't a boolean counts as true", only('"role":"textbox","secret":"yes","value":"hunter2"'), { nodes: { 1: { secret: true, value: null } } });
+applied("12.3", "a secret node's value is dropped", only('"role":"textbox","secret":true,"value":"hunter2","selection":{"anchor":7,"focus":7}'), { nodes: { 1: { secret: true, value: null, selection: null } } });
 applied("7.6", "unknown role", only('"role":"carousel","label":"x"'), { nodes: { 1: { label: "x" } } });
 applied("8.6", "no role", only('"label":"x"'), { nodes: { 1: { role: "generic", label: "x" } } });
 applied("8.6", "role that isn't a string", only('"role":5,"label":"x"'), { nodes: { 1: { role: "generic", label: "x" } } });
@@ -108,9 +108,9 @@ applied("8.6", "custom action without a label", tree('"custom_actions":[{"id":1}
 rejected("13", "17 custom actions", tree(`"custom_actions":[${Array.from({ length: 17 }, (_, i) => `{"id":${i + 1},"label":"a"}`)}]`));
 
 // References
-applied("8.6", "caret past the end of the value", only('"role":"textbox","value":"ab","sel":{"anchor":9,"focus":9}'), { nodes: { 1: { value: "ab" } } });
-applied("8.6", "sel without focus", only('"role":"textbox","value":"ab","sel":{"anchor":1}'), { nodes: { 1: { value: "ab", sel: null } } });
-applied("8.6", "active names a missing node", tree('"active":77'), { nodes: { 2: { label: "x" } } });
+applied("8.6", "caret past the end of the value", only('"role":"textbox","value":"ab","selection":{"anchor":9,"focus":9}'), { nodes: { 1: { value: "ab" } } });
+applied("8.6", "selection without focus", only('"role":"textbox","value":"ab","selection":{"anchor":1}'), { nodes: { 1: { value: "ab", selection: null } } });
+applied("8.6", "active_descendant names a missing node", tree('"active_descendant":77'), { nodes: { 2: { label: "x" } } });
 applied("8.6", "controls names a missing node", tree('"controls":[77]'), { nodes: { 2: { label: "x" } } });
 applied("8.6", "controls contains 0", tree('"controls":[0]'), { nodes: { 2: { label: "x" } } });
 applied("8.6", "controls contains something that isn't an id", tree('"controls":["a"]'), { nodes: { 2: { label: "x" } } });
@@ -400,14 +400,14 @@ one("11.3", "a tree that adds to the text", "group", {}, {}, "group", { presenta
 sends(
   "7.10",
   "relationships",
-  { root: element("group", {}, [element("combobox", { key: "q", value: "x", sel: { anchor: 1, focus: 1 }, labelled_by: ["c", "gone"], described_by: ["c"], controls: ["l"], active: "o" }), element("listbox", { key: "l" }, [element("option", { key: "o" })]), element("text", { key: "c", label: "Find" })]), focus: "q" },
-  [{ role: "group", children: [2, 3, 5] }, { role: "combobox", value: "x", sel: { anchor: 1, focus: 1 }, labelled_by: [5], described_by: [5], controls: [3], active: 4 }, { role: "listbox", children: [4] }, { role: "option" }, { role: "text", label: "Find" }],
+  { root: element("group", {}, [element("combobox", { key: "q", value: "x", selection: { anchor: 1, focus: 1 }, labelled_by: ["c", "gone"], described_by: ["c"], controls: ["l"], active_descendant: "o" }), element("listbox", { key: "l" }, [element("option", { key: "o" })]), element("text", { key: "c", label: "Find" })]), focus: "q" },
+  [{ role: "group", children: [2, 3, 5] }, { role: "combobox", value: "x", selection: { anchor: 1, focus: 1 }, labelled_by: [5], described_by: [5], controls: [3], active_descendant: 4 }, { role: "listbox", children: [4] }, { role: "option" }, { role: "text", label: "Find" }],
   'group\n  combobox value="x" caret=1 *\n  listbox\n    option\n  text "Find"',
   { focus: 2 },
 );
 one("7.3", "an empty text field", "textbox", { value: "", placeholder: "Name", description: "Required" }, { value: "", placeholder: "Name", description: "Required" }, 'textbox value="" placeholder="Name" (Required)');
-one("7.8", "a selection past the end of the value", "textbox", { value: "👋é", sel: { anchor: 0, focus: 9 } }, { value: "👋é", sel: { anchor: 0, focus: 2 } }, 'textbox value="👋é" caret=2');
-one("12.3", "a secret", "textbox", { label: "Key", value: "hunter2", sel: { anchor: 7, focus: 7 }, protected: true }, { label: "Key", protected: true }, 'textbox "Key" value="" protected');
+one("7.8", "a selection past the end of the value", "textbox", { value: "👋é", selection: { anchor: 0, focus: 9 } }, { value: "👋é", selection: { anchor: 0, focus: 2 } }, 'textbox value="👋é" caret=2');
+one("12.3", "a secret", "textbox", { label: "Key", value: "hunter2", selection: { anchor: 7, focus: 7 }, secret: true }, { label: "Key", secret: true }, 'textbox "Key" value="" secret');
 one("9.2", "custom actions", "option", { actions: ["click"], custom_actions: [{ id: 0, label: "Zero" }, { id: 3, label: "Stage" }] }, { actions: ["click"], custom_actions: [{ id: 3, label: "Stage" }] }, "option [click, Stage]");
 one("9.1", "custom isn't listed with the standard actions", "option", { actions: ["custom", "click"] }, { actions: ["click"] }, "option [click]");
 one("13", "17 custom actions", "option", { custom_actions: Array.from({ length: 17 }, (_, i) => ({ id: i + 1, label: "a" })) }, { custom_actions: Array.from({ length: 16 }, (_, i) => ({ id: i + 1, label: "a" })) }, `option [${Array(16).fill("a").join(", ")}]`);

@@ -37,7 +37,7 @@ A program's trees, and what the library sends for them (§7, §8). The names use
 
 | Field | Meaning |
 | --- | --- |
-| `tree` | The tree the program publishes. Elements hold their `children`, and `labelled_by`, `described_by`, `controls`, `active` and `focus` hold keys, not ids. |
+| `tree` | The tree the program publishes. Elements hold their `children`, and `labelled_by`, `described_by`, `controls`, `active_descendant` and `focus` hold keys, not ids. |
 | `update` | The payload to send, as the first message of the session, from a program called `t`. Ids are handed out from 1 in reading order. |
 | `format` | The tree written out for tests (§11.5), one element to a line. |
 | `then` | A second tree to publish after the first. Not every example has one. |
