@@ -114,6 +114,17 @@ applied("8.6", "active_descendant names a missing node", tree('"active_descendan
 applied("8.6", "controls names a missing node", tree('"controls":[77]'), { nodes: { 2: { label: "x" } } });
 applied("8.6", "controls contains 0", tree('"controls":[0]'), { nodes: { 2: { label: "x" } } });
 applied("8.6", "controls contains something that isn't an id", tree('"controls":["a"]'), { nodes: { 2: { label: "x" } } });
+{
+  // A group (1) with texts 2 to 21.
+  const ids = Array.from({ length: 20 }, (_, i) => i + 2);
+  const related = (field, value) =>
+    JSON.stringify({ full: true, seq: 1, root: 1, focus: 1, name: "t", nodes: [{ id: 1, role: "group", children: ids, [field]: value }, ...ids.map((id) => ({ id, role: "text", label: "x" }))] });
+  for (const field of ["labelled_by", "described_by", "controls"]) {
+    applied("8.6", `${field} with 16 ids`, related(field, ids.slice(0, 16)), { nodes: { 1: { [field]: ids.slice(0, 16) } } });
+    applied("8.6", `only the first 16 ids of ${field} count`, related(field, ids), { nodes: { 1: { [field]: ids.slice(0, 16) } } });
+    applied("8.6", `repeated ids in ${field} count once`, related(field, [...ids.slice(0, 15), ...ids.slice(0, 15), 17, 18]), { nodes: { 1: { [field]: ids.slice(0, 16) } } });
+  }
+}
 applied("8.1", "focus names a missing node", tree().replace('"focus":2', '"focus":99'), { focus: 1 });
 applied("8.6", "focus of 0", tree().replace('"focus":2', '"focus":0'), { focus: 1 });
 
