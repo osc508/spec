@@ -34,32 +34,11 @@ A terminal emulator with OSC 508 support in turn makes that accessibility tree a
 
 ## Proof of concept
 
-OSC 508 is currently being refined through a series of proofs of concept. This process involves patching in OSC 508 support to well known existing programs and terminal emulators. Identifying [ecosystem obstacles](https://github.com/orgs/osc508/discussions/categories/ecosystem-obstacles) as well as [potential spec improvements](https://github.com/orgs/osc508/discussions/categories/potential-spec-improvements) is the primary purpose of this.
-
-Another purpose is to help clarify the value proposition of OSC 508 for the developer community in general and for key stakeholders such as the maintainers of this software in particular. If the user impact of OSC 508 is unclear to you after reading the high-level overview above, the recordings of different screen readers at the links below will probably help to clarify things.
-
-- [Lazygit](https://github.com/osc508/lazygit/pull/1)
-- [Ghostty](https://github.com/osc508/ghostty/pull/1)
-- [fzf](https://github.com/osc508/fzf/pull/1)
-- [Atuin](https://github.com/osc508/atuin/pull/1)
-- [Kitty](https://github.com/osc508/kitty/pull/1)
-- [OpenCode](https://github.com/osc508/opencode/pull/1)
-- [Zellij](https://github.com/osc508/zellij/pull/1)
-- [Ink](https://github.com/osc508/ink/pull/1)
-- [Nanocoder](https://github.com/osc508/nanocoder/pull/1)
-- [wiki-cli](https://github.com/osc508/wiki-cli/pull/1)
-- [GNOME Terminal](https://github.com/osc508/vte/pull/1)
-- [Konsole](https://github.com/osc508/konsole/pull/1)
-- [iTerm2](https://github.com/osc508/iTerm2/pull/1)
-- [Windows Terminal](https://github.com/osc508/windows-terminal/pull/1)
-- [Posting](https://github.com/osc508/posting/pull/1)
-- [dialog](https://github.com/osc508/dialog/pull/1)
-- [ncurses](https://github.com/osc508/ncurses/pull/1)
-- [GhostWin](https://github.com/osc508/ghostwin/pull/1)
+OSC 508 is currently being refined through a series of proofs of concept, which patch OSC 508 support into well known existing programs and terminal emulators. The website has [the list of them](https://osc508.github.io/#proof-of-concept), and most have recordings of different screen readers using them.
 
 ## Discussions
 
-The OSC 508 organization has discussions enabled. Take a look at the [open discussions](https://github.com/orgs/osc508/discussions), and [create a new one](https://github.com/orgs/osc508/discussions/new/choose) if you have something new to bring up.
+Questions and ideas are welcome in the [discussions](https://github.com/orgs/osc508/discussions).
 
 ## Status
 
