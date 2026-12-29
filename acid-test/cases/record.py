@@ -8,7 +8,8 @@ An operation is an object with an `op`:
     hold       the same as show, but only remembered, not sent
     full       send the whole tree again
     announce   text, priority
-    write      data, straight to the terminal
+    write      data, straight to the terminal, with the session's key in place
+               of `:k=KEY`, or nothing if there is none
     sleep      ms
     disable, enable    end the session and start one: actions, text say
                        whether modes 2509 and 2510 are turned on

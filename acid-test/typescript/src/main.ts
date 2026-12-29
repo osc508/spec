@@ -44,6 +44,9 @@ class Program {
   #demands: { reason: number }[] = []
 
   #chunk = 4096
+  /** The session's key, for raw cases. */
+  #session = ""
+  #started?: () => void
   #seq = 0
   #group = 0
   #ignoring = false
@@ -104,9 +107,9 @@ class Program {
     if (error) process.stderr.write(`${error.message}\n`)
   }
 
-  #send(kind: string, payload: object, full = false, room = this.#chunk - 64) {
+  #send(kind: string, payload: object, full = false, room = this.#chunk - 80) {
     this.#group += 1
-    return encode(kind, payload, full, room, this.#group)
+    return encode(kind, payload, full, room, this.#group, this.#session)
   }
 
   #update(full: boolean, nodes: Node[], more: object = {}) {
@@ -154,10 +157,14 @@ class Program {
     else if (this.#enabled) write(this.#send("announce", { text, priority }).join(""))
   }
 
-  #enable(actions = true, text = true) {
+  async #enable(actions = true, text = true) {
     this.#enabled = true
     if (!this.#raw) return this.#client.resume()
-    write(`\x1b[?2508h${actions ? "\x1b[?2509h" : ""}${text ? "\x1b[?2510h" : ""}`)
+    // Every sequence has to repeat the key that comes back (§6.2).
+    const started = new Promise<void>((resolve) => (this.#started = resolve))
+    write("\x1b[?2508h")
+    await Promise.race([started, sleep(1000)])
+    write(`${actions ? "\x1b[?2509h" : ""}${text ? "\x1b[?2510h" : ""}`)
   }
 
   async #disable() {
@@ -165,6 +172,7 @@ class Program {
     await this.#client.suspend()
     if (this.#raw && this.#enabled) write("\x1b[?2508l")
     this.#enabled = false
+    this.#session = ""
   }
 
   /** The screen, in which every line has a word that no node has, and labels
@@ -207,7 +215,7 @@ class Program {
     this.#at = at
     this.#step = -1
     this.#title = `${id}: ${title}`
-    if (!quiet) this.#enable()
+    if (!quiet) await this.#enable()
     await this.#next()
   }
 
@@ -237,7 +245,7 @@ class Program {
       case "announce":
         return this.#announce(op.text, op.priority)
       case "write":
-        return write(op.data)
+        return write(op.data.replaceAll(":k=KEY", this.#session))
       case "sleep":
         return sleep(op.ms)
       case "disable":
@@ -361,7 +369,7 @@ class Program {
     await this.#fresh(false)
     this.#at = this.#step = -1
     this.#title = "OSC 508 acid test"
-    this.#enable()
+    await this.#enable()
     this.#showIndex()
   }
 
@@ -394,7 +402,12 @@ class Program {
     this.#input = rest
     for (const message of messages) {
       if ("key" in message) this.#do(() => this.#key(message.key))
-      else if ("chunk" in message) this.#chunk = message.chunk
+      else if ("chunk" in message) {
+        // Not a job, because the one that starts a session waits for it.
+        this.#chunk = message.chunk
+        this.#session = message.session
+        this.#started?.()
+      }
       else if ("reason" in message)
         this.#do(() => {
           this.#demands.push({ reason: message.reason })
@@ -459,12 +472,13 @@ class Program {
 
 /** A node as the library takes it, with its id as its key. */
 function element(node: Node, children: Element[]): Element {
-  const { id, children: _, sel, custom_actions, labelled_by, described_by, active, controls, bounds, ...same } = node
+  const { id, children: _, sel, custom_actions, labelled_by, described_by, active, controls, bounds, protected: secret, ...same } = node
   const keys = (ids?: number[]) => ids?.map(String)
   return {
     ...(same as unknown as Element),
     key: String(id),
     children,
+    secret,
     bounds: bounds && { col: bounds[0], row: bounds[1], cols: bounds[2], rows: bounds[3] },
     selection: sel,
     customActions: custom_actions,

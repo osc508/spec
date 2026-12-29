@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "osc508": "0.2.0"
+    "osc508": "0.4.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

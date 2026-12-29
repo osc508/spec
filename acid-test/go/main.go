@@ -92,6 +92,8 @@ type program struct {
 	demands []demand
 
 	chunk, seq, group int
+	session           string // the session's, for raw cases
+	started           chan capabilities
 	ignoring          bool
 	stop              bool
 
@@ -107,7 +109,7 @@ func complain(err error) {
 }
 
 func newProgram(allRaw bool) *program {
-	p := &program{allRaw: allRaw, chunk: 4096, nodes: map[int]node{}, focus: 1, jobs: make(chan func(), 1024)}
+	p := &program{allRaw: allRaw, chunk: 4096, nodes: map[int]node{}, focus: 1, jobs: make(chan func(), 1024), started: make(chan capabilities, 64)}
 	p.client = osc508.New(os.Stdout, osc508.Options{
 		Name:        "acid",
 		TextActions: true,
@@ -167,10 +169,10 @@ func (p *program) publish() {
 
 func (p *program) encode(kind string, payload any, full bool, room int) []string {
 	if room == 0 {
-		room = p.chunk - 64
+		room = p.chunk - 80
 	}
 	p.group++
-	return encode(kind, payload, full, room, p.group)
+	return encode(kind, payload, full, room, p.group, p.session)
 }
 
 func (p *program) update(full bool, nodes []node, more map[string]any) map[string]any {
@@ -293,7 +295,16 @@ func (p *program) enable(actions, text bool) {
 		p.client.Resume()
 		return
 	}
+	for len(p.started) > 0 {
+		<-p.started
+	}
 	write("\x1b[?2508h")
+	// Every sequence has to repeat the key that comes back (§6.2).
+	select {
+	case c := <-p.started:
+		p.chunk, p.session = c.chunk, c.key
+	case <-time.After(time.Second):
+	}
 	if actions {
 		write("\x1b[?2509h")
 	}
@@ -308,7 +319,7 @@ func (p *program) disable() {
 	if p.raw && p.enabled {
 		write("\x1b[?2508l")
 	}
-	p.enabled = false
+	p.enabled, p.session = false, ""
 }
 
 // draw draws the screen, in which every line has a word that no node has, and
@@ -407,7 +418,7 @@ func (p *program) perform(o op) {
 		complain(json.Unmarshal(o.Text, &text))
 		p.announce(text, o.Priority)
 	case "write":
-		write(o.Data)
+		write(strings.ReplaceAll(o.Data, ":k=KEY", p.session))
 	case "sleep":
 		time.Sleep(time.Duration(o.MS) * time.Millisecond)
 	case "disable":
@@ -609,6 +620,14 @@ func (p *program) read() {
 		var messages []any
 		messages, pending = parse(pending + string(buf[:n]))
 		for _, m := range messages {
+			// Not a job, because the one that starts a session waits for it.
+			if c, ok := m.(capabilities); ok {
+				select {
+				case p.started <- c:
+				default:
+				}
+				continue
+			}
 			p.jobs <- func() { p.receive(m) }
 		}
 	}
@@ -618,8 +637,6 @@ func (p *program) receive(message any) {
 	switch m := message.(type) {
 	case keyPress:
 		p.key(m)
-	case chunk:
-		p.chunk = int(m)
 	case demand:
 		p.demands = append(p.demands, m)
 		if p.raw && !p.ignoring && len(p.nodes) > 0 {

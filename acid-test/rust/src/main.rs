@@ -5,7 +5,7 @@ mod element;
 mod raw;
 
 use element::{element, noted, presentation, region};
-use osc508::{Client, Element, Priority, Tree};
+use osc508::{Client, Element, Priority, Role, Tree};
 use raw::Message;
 use rustix::{
     event::{PollFd, PollFlags, Timespec, poll},
@@ -83,7 +83,11 @@ struct Program {
     demands: Vec<Value>,
 
     input: Vec<u8>,
+    /// Input that came while waiting for a key.
+    later: Vec<u8>,
     chunk: usize,
+    /// The session's key, for raw cases.
+    key: String,
     seq: u64,
     group: u64,
     ignoring: bool,
@@ -113,7 +117,9 @@ impl Program {
             actions: Vec::new(),
             demands: Vec::new(),
             input: Vec::new(),
+            later: Vec::new(),
             chunk: 4096,
+            key: String::new(),
             seq: 0,
             group: 0,
             ignoring: false,
@@ -140,7 +146,7 @@ impl Program {
         let nodes = self.nodes.iter().map(|node| (number(&node["id"]), node)).collect();
         let top = Value::Object(self.top.clone());
         Tree {
-            root: place(&nodes, &mut HashSet::new(), 1).unwrap_or_default(),
+            root: place(&nodes, &mut HashSet::new(), 1).unwrap_or_else(|| Element::new(Role::Generic, "1")),
             focus: self.focus.to_string(),
             region: region(&top["region"]),
             presentation: presentation(&top["presentation"]),
@@ -159,7 +165,7 @@ impl Program {
 
     fn encode(&mut self, kind: &str, payload: &Value, full: bool, room: Option<usize>) -> Vec<String> {
         self.group += 1;
-        raw::encode(kind, payload, full, room.unwrap_or(self.chunk - 64), self.group)
+        raw::encode(kind, payload, full, room.unwrap_or(self.chunk - 80), self.group, &self.key)
     }
 
     fn update(&mut self, full: bool, nodes: &[Value], more: Map<String, Value>) -> Value {
@@ -259,6 +265,7 @@ impl Program {
             return;
         }
         write("\x1b[?2508h");
+        self.wait_for_key();
         if actions {
             write("\x1b[?2509h");
         }
@@ -274,6 +281,35 @@ impl Program {
             write("\x1b[?2508l");
         }
         self.enabled = false;
+        self.key.clear();
+    }
+
+    /// Every sequence has to repeat the key that comes back (§6.2). Whatever
+    /// else comes is for later, so that nothing changes in the middle of a
+    /// step.
+    fn wait_for_key(&mut self) {
+        let end = Instant::now() + Duration::from_secs(1);
+        // What's there already can have the last session's key.
+        let old = self.later.len();
+        while Instant::now() < end {
+            let input = stdin();
+            let timeout = Timespec::try_from(Duration::from_millis(50)).ok();
+            let mut ready = [PollFd::new(&input, PollFlags::IN)];
+            if !matches!(poll(&mut ready, timeout.as_ref()), Ok(1..)) {
+                continue;
+            }
+            let mut buffer = [0; 4096];
+            let Ok(size @ 1..) = rustix::io::read(&input, &mut buffer) else { return };
+            self.later.extend_from_slice(&buffer[..size]);
+            let found = raw::parse(&mut self.later[old..].to_vec()).into_iter().find_map(|message| match message {
+                Message::Capabilities(size, key) => Some((size, key)),
+                _ => None,
+            });
+            if let Some((size, key)) = found {
+                (self.chunk, self.key) = (size.max(4096), key);
+                return;
+            }
+        }
     }
 
     /// Draws the screen, in which every line has a word that no node has, and
@@ -362,7 +398,7 @@ impl Program {
             "patch" => self.patch(&nodes(), op),
             "full" => self.full(),
             "announce" => self.announce(text(&op["text"]), text(&op["priority"])),
-            "write" => write(text(&op["data"])),
+            "write" => write(&text(&op["data"]).replace(":k=KEY", &self.key)),
             "sleep" => sleep(Duration::from_millis(op["ms"].as_u64().unwrap_or(0))),
             "disable" => self.disable(),
             "enable" => self.enable(op["actions"] == json!(true), op["text"] == json!(true)),
@@ -579,7 +615,8 @@ impl Program {
         for message in messages {
             match message {
                 Message::Key(key) => self.key(&key),
-                Message::Chunk(size) => self.chunk = size.max(4096),
+                // The key was read when the session started.
+                Message::Capabilities(size, _) => self.chunk = size.max(4096),
                 Message::Demand(reason) => {
                     self.demands.push(json!({ "reason": reason }));
                     if self.raw && !self.ignoring && !self.nodes.is_empty() {
@@ -653,6 +690,10 @@ impl Program {
     /// Reads what there is, waiting up to `timeout` for it. Returns whether the
     /// control socket has something too.
     fn read(&mut self, control: Option<&UnixStream>, timeout: Duration) -> std::io::Result<bool> {
+        if !self.later.is_empty() {
+            let later = std::mem::take(&mut self.later);
+            self.feed(&later);
+        }
         let input = stdin();
         let mut ready = vec![PollFd::new(&input, PollFlags::IN)];
         ready.extend(control.map(|socket| PollFd::new(socket, PollFlags::IN)));

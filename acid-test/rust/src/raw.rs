@@ -6,18 +6,18 @@ use serde_json::{Value, json};
 use std::sync::LazyLock;
 
 /// One message, as a list of sequences.
-pub fn encode(kind: &str, payload: &Value, full: bool, room: usize, group: u64) -> Vec<String> {
+pub fn encode(kind: &str, payload: &Value, full: bool, room: usize, group: u64, key: &str) -> Vec<String> {
     let text = STANDARD_NO_PAD.encode(payload.to_string());
     let head = format!("\x1b]508;t={kind}{}", if full { ":f=1" } else { "" });
     if text.len() <= room {
-        return vec![format!("{head};{text}\x1b\\")];
+        return vec![format!("{head}{key};{text}\x1b\\")];
     }
     let parts = text.len().div_ceil(room);
     (0..parts)
         .map(|i| {
             let part = &text[i * room..text.len().min((i + 1) * room)];
             let more = if i + 1 < parts { ":m=1" } else { "" };
-            format!("{head}:i={group}:n={i}{more};{part}\x1b\\")
+            format!("{head}:i={group}:n={i}{more}{key};{part}\x1b\\")
         })
         .collect()
 }
@@ -53,8 +53,9 @@ static UNFINISHED: LazyLock<Regex> = LazyLock::new(|| {
 
 pub enum Message {
     Key(String),
-    /// The most bytes in a sequence.
-    Chunk(usize),
+    /// The most bytes in a sequence, and the session's key as a sequence
+    /// repeats it, which is empty if the terminal gives none.
+    Capabilities(usize, String),
     /// A demand, with its reason.
     Demand(u64),
     /// An action, with its node and any data.
@@ -81,8 +82,14 @@ pub fn parse(input: &mut Vec<u8>) -> Vec<Message> {
         if let Some(csi) = text(1) {
             let p: Vec<u64> = csi.split(';').map(|n| n.parse().unwrap_or(0)).collect();
             match p[..] {
-                [1, _, kib, _, _, _, ..] => {
-                    messages.push(Message::Chunk(usize::try_from(kib).unwrap_or(4) * 1024));
+                [1, _, kib, _, _, _, ref key @ ..] => {
+                    let key = match key {
+                        &[a, b, c, ..] if [a, b, c].iter().all(|n| (1..1 << 16).contains(n)) => {
+                            format!(":k={a}.{b}.{c}")
+                        }
+                        _ => String::new(),
+                    };
+                    messages.push(Message::Capabilities(usize::try_from(kib).unwrap_or(4) * 1024, key));
                 }
                 [2, ..] => messages.push(Message::Demand(p.get(1).copied().unwrap_or(0))),
                 [4, high, low, action, ..] => {

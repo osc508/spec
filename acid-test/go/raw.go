@@ -23,14 +23,14 @@ func toJSON(v any) []byte {
 }
 
 // encode makes one message, as a list of sequences.
-func encode(kind string, payload any, full bool, room, group int) []string {
+func encode(kind string, payload any, full bool, room, group int, key string) []string {
 	text := base64.RawStdEncoding.EncodeToString(toJSON(payload))
 	head := "\x1b]508;t=" + kind
 	if full {
 		head += ":f=1"
 	}
 	if len(text) <= room {
-		return []string{head + ";" + text + "\x1b\\"}
+		return []string{head + key + ";" + text + "\x1b\\"}
 	}
 	var out []string
 	for i := 0; len(text) > 0; i++ {
@@ -40,7 +40,7 @@ func encode(kind string, payload any, full bool, room, group int) []string {
 		if len(text) > 0 {
 			more = ":m=1"
 		}
-		out = append(out, fmt.Sprintf("%s:i=%d:n=%d%s;%s\x1b\\", head, group, i, more, part))
+		out = append(out, fmt.Sprintf("%s:i=%d:n=%d%s%s;%s\x1b\\", head, group, i, more, key, part))
 	}
 	return out
 }
@@ -59,8 +59,13 @@ var (
 
 type (
 	keyPress string
-	chunk    int
-	demand   struct {
+	// capabilities have the most bytes in a sequence, and the session's key as
+	// a sequence repeats it, or "" if the terminal gives none.
+	capabilities struct {
+		chunk int
+		key   string
+	}
+	demand struct {
 		Reason int `json:"reason"`
 	}
 	// noted is an action, with its id and any data.
@@ -88,7 +93,11 @@ func parse(text string) (messages []any, rest string) {
 			}
 			switch {
 			case p[0] == 1 && len(p) >= 6:
-				messages = append(messages, chunk(p[2]*1024))
+				c := capabilities{chunk: p[2] * 1024}
+				if len(p) >= 9 && min(p[6], p[7], p[8]) > 0 && max(p[6], p[7], p[8]) < 1<<16 {
+					c.key = fmt.Sprintf(":k=%d.%d.%d", p[6], p[7], p[8])
+				}
+				messages = append(messages, c)
 			case p[0] == 2:
 				p = append(p, 0)
 				messages = append(messages, demand{p[1]})

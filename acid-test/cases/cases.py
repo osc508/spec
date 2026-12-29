@@ -8,7 +8,7 @@ from record import Step, node
 
 Case = namedtuple("Case", "title section why run raw quiet")
 CASES = {}
-CLEAR = "\x1b]508;t=clear\x1b\\"
+CLEAR = "\x1b]508;t=clear:k=KEY\x1b\\"
 
 ROLES = """generic group region heading paragraph text separator toolbar document log status alert timer figure image note code
 button link checkbox radio radiogroup switch textbox searchbox combobox slider spinbutton progressbar meter scrollbar

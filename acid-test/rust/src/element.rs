@@ -1,6 +1,6 @@
 //! Between the cases' JSON and the library's types.
 
-use osc508::{Action, ActionName, Bounds, Checked, CustomAction, Element, Live, Presentation, Region, Role, Selection};
+use osc508::{Action, ActionKind, Bounds, Checked, CustomAction, Element, Live, Presentation, Region, Role, Selection};
 use serde_json::{Value, json};
 
 #[rustfmt::skip]
@@ -34,7 +34,6 @@ pub fn element(node: &Value, children: Vec<Element>) -> Element {
     let small = |value: &Value| value.as_u64().unwrap_or(0) as u16;
     Element {
         children,
-        role: role(&node["role"]),
         label: text("label"),
         value: text("value"),
         description: text("description"),
@@ -60,7 +59,7 @@ pub fn element(node: &Value, children: Vec<Element>) -> Element {
         disabled: flag("disabled"),
         required: flag("required"),
         invalid: flag("invalid"),
-        protected: flag("protected"),
+        secret: flag("protected"),
         multiline: flag("multiline"),
         multiselectable: flag("multiselectable"),
         readonly: flag("readonly"),
@@ -91,7 +90,7 @@ pub fn element(node: &Value, children: Vec<Element>) -> Element {
         described_by: keys(&node["described_by"]),
         controls: keys(&node["controls"]),
         active_descendant: node.get("active").map(Value::to_string),
-        ..Element::new(node["id"].to_string())
+        ..Element::new(role(&node["role"]), node["id"].to_string())
     }
 }
 
@@ -104,20 +103,37 @@ pub fn presentation(value: &Value) -> Presentation {
     if value == "supplement" { Presentation::Supplement } else { Presentation::Replace }
 }
 
+fn name(kind: &ActionKind) -> &'static str {
+    match kind {
+        ActionKind::Click => "click",
+        ActionKind::Focus => "focus",
+        ActionKind::Expand => "expand",
+        ActionKind::Collapse => "collapse",
+        ActionKind::Increment => "increment",
+        ActionKind::Decrement => "decrement",
+        ActionKind::ScrollIntoView => "scroll_into_view",
+        ActionKind::ScrollUp => "scroll_up",
+        ActionKind::ScrollDown => "scroll_down",
+        ActionKind::ShowContextMenu => "show_context_menu",
+        ActionKind::Dismiss => "dismiss",
+        ActionKind::SetValue(_) | ActionKind::SetNumber(_) => "set_value",
+        ActionKind::SetSelection(_) => "set_selection",
+        ActionKind::Custom(_) => "custom",
+        _ => "unknown",
+    }
+}
+
 /// An action as the raw parser gives it.
 pub fn noted(action: &Action) -> Value {
-    let mut out = json!({ "node": action.key.parse::<u64>().unwrap_or(0), "do": action.name });
-    match action.name {
-        ActionName::Custom => out["id"] = json!(action.custom_id),
-        ActionName::SetSelection => {
-            let selection = action.selection.unwrap_or_default();
+    let mut out = json!({ "node": action.key.parse::<u64>().unwrap_or(0), "do": name(&action.kind) });
+    match &action.kind {
+        ActionKind::Custom(id) => out["id"] = json!(id),
+        ActionKind::SetSelection(selection) => {
             out["anchor"] = json!(selection.anchor);
             out["focus"] = json!(selection.focus);
         }
-        ActionName::SetValue => {
-            out["value"] = json!(action.value);
-            out["num"] = json!(action.num);
-        }
+        ActionKind::SetValue(value) => out["value"] = json!(value),
+        ActionKind::SetNumber(number) => out["num"] = json!(number),
         _ => {}
     }
     out

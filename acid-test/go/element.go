@@ -75,7 +75,7 @@ func element(n node, children []*osc508.Element) *osc508.Element {
 		"role": &e.Role, "label": &e.Label, "value": &e.Value, "description": &e.Description, "placeholder": &e.Placeholder, "lang": &e.Lang,
 		"actions": &e.Actions, "custom_actions": &e.CustomActions,
 		"selected": &e.Selected, "checked": &e.Checked, "expanded": &e.Expanded, "pressed": &e.Pressed,
-		"busy": &e.Busy, "disabled": &e.Disabled, "required": &e.Required, "invalid": &e.Invalid, "protected": &e.Protected,
+		"busy": &e.Busy, "disabled": &e.Disabled, "required": &e.Required, "invalid": &e.Invalid, "protected": &e.Secret,
 		"multiline": &e.Multiline, "multiselectable": &e.Multiselectable, "readonly": &e.ReadOnly,
 		"num": &e.Num, "min": &e.Min, "max": &e.Max, "step": &e.Step,
 		"pos": &e.Pos, "size": &e.Size, "level": &e.Level, "rows": &e.Rows, "cols": &e.Cols, "row": &e.Row, "col": &e.Col,
