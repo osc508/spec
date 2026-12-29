@@ -21,13 +21,13 @@ In `expect`, `null` means the tree doesn't have that field. Nodes are listed by 
 
 ## messages.json: for terminals and multiplexers
 
-What a program writes, as raw bytes (§3). Before each example, start a session with mode 2508 and a consumer attached.
+What a program writes, as raw bytes (§3). Before each example, start a session with mode 2508, the session key `12345.54321.33333` and a consumer attached.
 
 Each entry in `writes` has the `bytes` of one write, and how many milliseconds pass before it (`after`). `expect` has the `seq` of the tree at the end, or `null` if there is none, and the announcements made.
 
 ## replies.json: for libraries
 
-What a terminal sends, as raw bytes (§5, §9.3). Each string in `reads` is one read from the terminal. `expect` lists the messages the library should find, in order. Sizes in capabilities are in bytes.
+What a terminal sends, as raw bytes (§5, §9.3). Each string in `reads` is one read from the terminal. `expect` lists the messages the library should find, in order. Sizes in capabilities are in bytes, and they have a `key` only if the program has to send one.
 
 An example with `node` is about an action on a node with those fields. In the others, treat every node as one that lists the action.
 

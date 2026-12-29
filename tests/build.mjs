@@ -189,7 +189,9 @@ write("updates.json", updates);
 
 const messages = [];
 const b64 = (s) => Buffer.from(s).toString("base64").replace(/=+$/, "");
-const osc = (params, payload, end = "\x1b\\") => `\x1b]508;${params}${payload === undefined ? "" : `;${payload}`}${end}`;
+const key = "12345.54321.33333"; // README.md tells terminals to start the session with this one
+const keyless = (params, payload, end = "\x1b\\") => `\x1b]508;${params}${payload === undefined ? "" : `;${payload}`}${end}`;
+const osc = (params, payload, end) => keyless(`${params}:k=${key}`, payload, end);
 const numbered = (seq) => `{"full":true,"seq":${seq},"root":1,"focus":1,"name":"t","nodes":[{"id":1,"role":"group"}]}`;
 const full = (seq, end) => osc("t=update:f=1", b64(numbered(seq)), end);
 const say = (text, extra = {}) => osc("t=announce", b64(JSON.stringify({ text, ...extra })));
@@ -272,6 +274,24 @@ message("4", "announcement without text", [osc("t=announce", b64('{"priority":"p
 message("12.1", "control character in an announcement", [say("a\nb")], null);
 message("13", "announcement over 1024 bytes", [say("a".repeat(1025))], null);
 
+// Without the right key, a sequence does nothing at all.
+const forged = (k) => keyless(`t=update:f=1${k}`, whole);
+message("6.2", "update without a key", [forged("")], null);
+message("6.2", "update without a key leaves the tree alone", [full(1), forged("")], 1);
+message("6.2", "clear without a key", [full(1), keyless("t=clear")], 1);
+message("6.2", "announcement without a key", [keyless("t=announce", b64('{"text":"hi"}'))], null);
+message("6.2", "wrong key", [full(1), forged(":k=12345.54321.33334")], 1);
+message("6.2", "part of the key", [full(1), forged(":k=12345.54321"), forged(":k=12345"), forged(":k=")], 1);
+message("6.2", "key with more after it", [full(1), forged(`:k=${key}.1`), forged(`:k=${key}0`)], 1);
+message("6.2", "key with leading zeros", [full(1), forged(":k=012345.54321.33333")], 1);
+message("6.2", "key with a sign", [full(1), forged(":k=+12345.54321.33333")], 1);
+message("6.2", "key before the type", [keyless(`k=${key}:t=update:f=1`, whole)], 2);
+message("6.2", "the last of two keys counts", [full(1), forged(`:k=${key}:k=1.1.1`)], 1);
+message("6.2", "the right key after a wrong one", [forged(`:k=1.1.1:k=${key}`)], 2);
+message("6.2", "one chunk without the key", [full(1), part(1, 0), part(1, 1).replace(`:k=${key}`, ""), part(1, 2)], 1);
+message("6.2", "a message without the key doesn't interrupt chunks", [part(1, 0), forged(""), keyless("t=clear"), part(1, 1), part(1, 2)], 2);
+message("6.2", "a chunk without the key doesn't interrupt chunks", [part(1, 0), keyless("t=update:f=1:i=2:n=0:m=1", whole.slice(0, 40)), part(1, 1), part(1, 2)], 2);
+
 write("messages.json", messages);
 
 // ---------------------------------------------------------------- replies.json
@@ -294,6 +314,13 @@ reply("5", "extra parameters", "\x1b[?508;3;7;7y", [{ kind: "idle" }]);
 reply("5.1", "capabilities", "\x1b[?508;1;1;8;1024;10000;7y", [{ kind: "capabilities", chunk: 8192, message: 1048576, nodes: 10000 }]);
 reply("5.1", "capabilities below the minimum", "\x1b[?508;1;1;1;1;1;0y", [{ kind: "capabilities", chunk: 4096, message: 262144, nodes: 2000 }]);
 reply("5.1", "capabilities from a later version", "\x1b[?508;1;2;4;256;2000;7;99y", [{ kind: "capabilities", chunk: 4096, message: 262144, nodes: 2000 }]);
+reply("6.2", "capabilities with a session key", "\x1b[?508;1;1;4;1024;10000;7;12345;54321;33333y", [{ kind: "capabilities", chunk: 4096, message: 1048576, nodes: 10000, key: "12345.54321.33333" }]);
+reply("6.2", "the smallest and largest numbers in a key", "\x1b[?508;1;1;4;1024;10000;7;1;65535;1y", [{ kind: "capabilities", chunk: 4096, message: 1048576, nodes: 10000, key: "1.65535.1" }]);
+reply("6.2", "a key with more after it", "\x1b[?508;1;1;4;1024;10000;7;1;2;3;4y", [{ kind: "capabilities", chunk: 4096, message: 1048576, nodes: 10000, key: "1.2.3" }]);
+reply("6.2", "part of a key", "\x1b[?508;1;1;4;1024;10000;7;1;2y", [{ kind: "capabilities", chunk: 4096, message: 1048576, nodes: 10000 }]);
+reply("6.2", "a key with a zero", "\x1b[?508;1;1;4;1024;10000;7;1;0;3y", [{ kind: "capabilities", chunk: 4096, message: 1048576, nodes: 10000 }]);
+reply("6.2", "a key with an empty number", "\x1b[?508;1;1;4;1024;10000;7;1;;3y", [{ kind: "capabilities", chunk: 4096, message: 1048576, nodes: 10000 }]);
+reply("6.2", "a key with a number that's too large", "\x1b[?508;1;1;4;1024;10000;7;1;65536;3y", [{ kind: "capabilities", chunk: 4096, message: 1048576, nodes: 10000 }]);
 reply("9.3", "click", "\x1b[?508;4;0;6;1y", [act(6, "click")]);
 reply("3.4", "id above 65535", "\x1b[?508;4;1;2;1y", [act(65538, "click")]);
 reply("3.4", "largest id", "\x1b[?508;4;65535;65535;1y", [act(4294967295, "click")]);
