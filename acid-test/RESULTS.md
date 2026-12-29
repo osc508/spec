@@ -1,5 +1,13 @@
 # Results, 22 December 2026
 
+> These results are a snapshot from 22 December 2026, and don't describe the
+> terminals or the test as they are today. What differs from the current test:
+>
+> - It has 46 cases now, not 45. The `rename` case was added later that day.
+> - The field called `active` here is now `active_descendant` in the spec.
+> - The tables show the first results. "Fixed since", "settled since" and the
+>   paragraphs about later fixes were added afterwards.
+
 macOS 26 with VoiceOver, on the Rust build: Ghostty 4fab29b12, kitty c55ccef61,
 Box 261fa81, and zellij d8d0e301c in Ghostty. Each terminal ran all 45 cases
 once in front with VoiceOver on. Ghostty, kitty and zellij also ran in the
