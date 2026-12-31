@@ -417,6 +417,7 @@ sends(
 one("7.3", "states", "checkbox", { checked: "mixed", busy: true, disabled: true, required: true, invalid: true, readonly: true }, { checked: "mixed", busy: true, disabled: true, required: true, invalid: true, readonly: true }, "checkbox checked=mixed busy disabled required invalid readonly");
 one("7.3", "false isn't the same as absent", "button", { checked: false, expanded: false, pressed: false }, { checked: false, expanded: false, pressed: false }, "button checked=false pressed=false collapsed");
 one("7.3", "open and pressed", "button", { expanded: true, pressed: true }, { expanded: true, pressed: true }, "button pressed=true expanded");
+one("7.3", "a button that opens a menu", "button", { label: "Sort", expanded: false, has_popup: "menu" }, { label: "Sort", expanded: false, has_popup: "menu" }, 'button "Sort" collapsed has_popup=menu');
 one("7.3", "a list that takes several", "listbox", { multiselectable: true }, { multiselectable: true }, "listbox multiselectable");
 one("7.3", "a hidden element", "group", { label: "Help", hidden: true }, { label: "Help", hidden: true }, 'group "Help" hidden');
 one("7.3", "a slider", "slider", { label: "Volume", num: 42, min: 0, max: 100, step: 0.5 }, { label: "Volume", num: 42, min: 0, max: 100, step: 0.5 }, 'slider "Volume" num=42');
