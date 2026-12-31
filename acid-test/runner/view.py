@@ -197,7 +197,7 @@ class View:
         todo = [1]
         while todo:
             n = t.nodes.get(todo.pop())
-            if n and not n.get("hidden") and n["id"] not in shown:
+            if n and n["id"] not in shown:
                 shown.add(n["id"])
                 todo += n.get("children", [])
         names = {i for n in t.nodes.values() for i in n.get("labelled_by", ())}
@@ -212,7 +212,7 @@ class View:
                 extra.append(f"{n['role']} {label[:40]!r}")
         yield "every label reaches the platform", not lost, "bug", ", ".join(lost[:8])
         yield "a generic node's label does too", not unnamed, "gap", ", ".join(unnamed)
-        yield "hidden nodes don't", not extra, "bug", ", ".join(extra[:8])
+        yield "nodes outside the tree don't", not extra, "bug", ", ".join(extra[:8])
         wrong = []
         for i in shown:
             n = t.nodes[i]

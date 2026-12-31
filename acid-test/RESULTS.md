@@ -3,7 +3,8 @@
 > These results are a snapshot from 22 December 2026, and don't describe the
 > terminals or the test as they are today. What differs from the current test:
 >
-> - It has 46 cases now, not 45. The `rename` case was added later that day.
+> - The `rename` case was added later that day. The `hidden` case is gone, because
+>   the spec no longer has that field.
 > - The field called `active` here is now `active_descendant` in the spec.
 > - The tables show the first results. "Fixed since", "settled since" and the
 >   paragraphs about later fixes were added afterwards.

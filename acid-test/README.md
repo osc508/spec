@@ -1,6 +1,6 @@
 # OSC 508 acid test
 
-46 cases that send terminals accessibility trees built to go wrong in one
+45 cases that send terminals accessibility trees built to go wrong in one
 particular way, from every role with every field to a tree whose program has
 crashed. It's for finding out what a screen reader user gets from
 [OSC 508](https://osc508.github.io), which the
@@ -61,7 +61,7 @@ said tells you which field it came from.
 
 ## Cases that break the rules
 
-Nine cases send what the libraries refuse to, such as a broken tree or a skipped
+Eight cases send what the libraries refuse to, such as a broken tree or a skipped
 sequence number. All three builds send those without the library. `--raw` sends
 every case that way, which shows what a terminal makes of a program that keeps
 none of the rules the libraries do.

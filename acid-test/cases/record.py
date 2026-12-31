@@ -157,5 +157,4 @@ def record(case):
         for _, ops in out:
             for op in ops:
                 assert op["op"] not in RAW, op["op"]
-                assert not any("hidden" in n for n in op.get("nodes", ())), "the libraries have no hidden"
     return out
