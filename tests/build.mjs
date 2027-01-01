@@ -420,6 +420,7 @@ one("7.3", "open and pressed", "button", { expanded: true, pressed: true }, { ex
 one("7.3", "a button that opens a menu", "button", { label: "Sort", expanded: false, has_popup: "menu" }, { label: "Sort", expanded: false, has_popup: "menu" }, 'button "Sort" collapsed has_popup=menu');
 one("7.3", "a list that takes several", "listbox", { multiselectable: true }, { multiselectable: true }, "listbox multiselectable");
 one("7.3", "a slider", "slider", { label: "Volume", num: 42, min: 0, max: 100, step: 0.5 }, { label: "Volume", num: 42, min: 0, max: 100, step: 0.5 }, 'slider "Volume" num=42');
+one("7.3", "a vertical slider", "slider", { label: "Bass", orientation: "vertical", num: 3 }, { label: "Bass", orientation: "vertical", num: 3 }, 'slider "Bass" orientation=vertical num=3');
 one("7.3", "a number without a range", "meter", { num: 0.25 }, { num: 0.25 }, "meter num=0.25");
 one("7.3", "a cell counts from 0", "cell", { row: 0, col: 3 }, { row: 0, col: 3 }, "cell");
 one("7.3", "a column without a row", "cell", { col: 0 }, { col: 0 }, "cell");
